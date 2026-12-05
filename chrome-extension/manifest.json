@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Hanpei ERP 剪藏获客",
+  "version": "1.0.0",
+  "description": "浏览 FB/WhatsApp/黄页时一键把客户存入 Hanpei ERP 客户名录",
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+  "action": { "default_popup": "popup.html", "default_title": "存入 Hanpei ERP" },
+  "background": { "service_worker": "background.js" },
+  "icons": { "128": "icon.png" }
+}

@@ -1,0 +1,75 @@
+name: CI
+
+# 说明：new-erp 目前作为独立参考实现放在工作区中；待其单独成仓后本工作流自动生效。
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  backend:
+    name: Backend (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: 安装后端依赖（锁定版本）
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt -c backend/constraints.txt
+          pip install ruff
+
+      - name: 语法编译检查
+        run: python -m compileall -q backend/app scripts
+
+      - name: Lint
+        run: ruff check backend/app scripts
+
+      - name: 全量端到端测试（自动起停服务）
+        run: python scripts/run_all.py
+
+      - name: Alembic 空库迁移验证
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite:///${{ github.workspace }}/data/ci_migrate.db
+        run: |
+          mkdir -p ../data && rm -f ../data/ci_migrate.db
+          python -m alembic upgrade head
+          python -c "
+          from sqlalchemy import inspect, text
+          from app.database import engine
+          i = inspect(engine)
+          tables = [t for t in i.get_table_names() if t != 'alembic_version']
+          assert len(tables) == 43, f'business tables={len(tables)}'
+          assert {'sequences', 'idempotency_keys', 'portal_confirmations'} <= set(tables)
+          head = engine.connect().execute(text('select version_num from alembic_version')).scalar()
+          assert head == 'b3feec4bff84', head
+          print(f'migration OK: {len(tables)} business tables, head={head}')
+          "
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 安装前端依赖（pnpm lock 精确还原）
+        working-directory: frontend
+        run: |
+          npm install -g pnpm@9 --registry https://registry.npmmirror.com
+          pnpm install --frozen-lockfile --registry https://registry.npmmirror.com
+      - name: 构建
+        working-directory: frontend
+        run: pnpm build

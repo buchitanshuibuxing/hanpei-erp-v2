@@ -1,0 +1,38 @@
+# Hanpei ERP（new-erp 线）—— 工程工具配置
+# 业务依赖见 backend/requirements.txt 与 backend/constraints.txt
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+exclude = [
+    "backend/migrations/versions",
+    "backend/_devtools",
+    "frontend",
+    "desktop",
+    "node_modules",
+    "data",
+    "output",
+    "prototype",
+    "deploy",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = [
+    "F401",  # 模型注册等处存在刻意的「导入即副作用」
+    "F403",
+    "F405",
+    "E402",  # 部分模块为避免循环导入，import 位置靠后
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# 历史代码风格债：上一代实现中的歧义变量名 / 单行多语句 / 未使用局部变量等。
+# 只在明确列出的目录放宽，且绝不忽略 E4/E7/E9/F821 这类真实缺陷规则；
+# 本次已修掉两个 F821（门户 PL 缺 import、mini SMTP 的 msg 未初始化）。
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["E702", "E731", "E741", "F541", "F841"]
+"backend/app/api/*.py" = ["E741", "F541", "F841"]
+"backend/app/services/*.py" = ["F841"]

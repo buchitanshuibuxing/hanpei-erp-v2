@@ -1,0 +1,40 @@
+{
+  "name": "hanpei-erp-desktop",
+  "version": "1.0.0",
+  "description": "Hanpei Auto Parts ERP 桌面客户端（Windows / macOS）",
+  "main": "main.js",
+  "pnpm": {
+    "onlyBuiltDependencies": ["electron", "esbuild", "electron-builder"]
+  },
+  "author": "Beijing Hanpei International Trade Co., Ltd",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.hanpei.erp",
+    "productName": "Hanpei ERP",
+    "directories": { "output": "release" },
+    "files": ["main.js", "preload.js", "config.json", "assets/**/*"],
+    "win": {
+      "target": ["nsis"],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.business"
+    }
+  }
+}

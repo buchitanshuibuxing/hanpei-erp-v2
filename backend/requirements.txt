@@ -1,0 +1,21 @@
+# 开发用 >= 下限；CI / Docker / 正式部署一律叠加 constraints.txt 锁定精确版本：
+#   pip install -r requirements.txt -c constraints.txt
+# 注意：constraints.txt 禁止写 extras（pip 新 resolver 会报 "Constraints cannot have extras"），
+#       extras 只在这里声明，锁文件里拆成纯包名。
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0.25
+pydantic>=2.6
+pydantic-settings>=2.2
+PyJWT>=2.8
+python-multipart>=0.0.9
+openpyxl>=3.1
+psycopg[binary]>=3.1
+reportlab>=4.0
+alembic>=1.13            # 生产迁移链：容器启动前执行 alembic upgrade head
+arabic-reshaper>=3.0     # 阿语报价单字形整形，缺失会静默退化成错乱字形
+python-bidi>=0.6         # 阿语 RTL 双向排版
+pypdf>=5.0               # PDF 询价单文本提取
+pillow>=10.0             # 电子签章 / 图片水印
+# 可选外部能力（默认关闭，不装不影响主流程，见 README 已知边界）：
+#   browser-use / langchain-openai —— 地图采集与浏览器 Agent，需要浏览器与 LLM 密钥

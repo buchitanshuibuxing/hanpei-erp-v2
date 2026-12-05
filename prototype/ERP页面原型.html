@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汽配外贸 ERP · 页面原型</title>
+<style>
+  :root{
+    --blue:#2563EB; --blue-dark:#1D4ED8; --blue-light:#EFF4FE;
+    --dark:#1F2937; --gray:#6B7280; --line:#E5EAF2;
+    --card:#F3F5F9; --row-alt:#F7F9FC; --bg:#F5F7FA;
+    --green:#16A34A; --green-bg:#EAF7EE; --yellow:#B45309; --yellow-bg:#FEF6E7;
+    --red:#DC2626; --red-bg:#FDECEC;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--dark);font-size:13px;}
+  .app{display:flex;min-height:100vh;}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{width:212px;background:#111827;color:#D1D5DB;flex-shrink:0;display:flex;flex-direction:column;}
+  .logo{padding:18px 16px 14px;border-bottom:1px solid #1F2937;}
+  .logo .name{font-size:15px;font-weight:700;color:#fff;}
+  .logo .sub{font-size:10.5px;color:#9CA3AF;margin-top:3px;}
+  .nav-group{padding:12px 0 2px;}
+  .nav-title{font-size:10px;color:#6B7280;letter-spacing:1px;padding:4px 18px;}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:9px 18px;cursor:pointer;font-size:12.5px;border-left:3px solid transparent;transition:background .15s;}
+  .nav-item:hover{background:#1F2937;}
+  .nav-item.active{background:#1E3A8A;border-left-color:#60A5FA;color:#fff;}
+  .nav-item .ico{width:16px;text-align:center;}
+  .nav-item .tag{margin-left:auto;font-size:9px;background:#374151;color:#9CA3AF;border-radius:3px;padding:1px 5px;}
+  .sidebar .foot{margin-top:auto;padding:12px 18px;font-size:10px;color:#6B7280;border-top:1px solid #1F2937;}
+
+  /* ---------- topbar ---------- */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .topbar{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px;}
+  .crumb{font-size:14px;font-weight:600;}
+  .crumb .sep{color:#C3CBD8;margin:0 6px;}
+  .crumb .dim{color:var(--gray);font-weight:400;}
+  .top-search{margin-left:auto;display:flex;align-items:center;gap:8px;}
+  .top-search input{width:220px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:12px;background:var(--bg);}
+  .bell{position:relative;width:32px;height:32px;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .bell .dot{position:absolute;top:4px;right:5px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid #fff;}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+  .user-name{font-size:12px;font-weight:600;}
+
+  /* ---------- layout helpers ---------- */
+  .content{padding:18px 20px 40px;overflow:auto;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .grid{display:grid;gap:14px;}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g2{grid-template-columns:2fr 1fr;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;}
+  .card h3{font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .card h3 .more{margin-left:auto;font-size:11px;color:var(--blue);cursor:pointer;font-weight:400;}
+  .page-head{display:flex;align-items:center;margin-bottom:14px;}
+  .page-head h2{font-size:17px;}
+  .page-head .actions{margin-left:auto;display:flex;gap:8px;}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--dark);font-size:12px;cursor:pointer;white-space:nowrap;}
+  .btn:hover{border-color:var(--blue);color:var(--blue);}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .btn.primary:hover{background:var(--blue-dark);}
+  .btn.sm{height:26px;padding:0 10px;font-size:11px;}
+  .btn.warn{background:var(--red-bg);border-color:#F5C2C2;color:var(--red);}
+
+  /* stat cards */
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px 16px;}
+  .stat .label{font-size:11px;color:var(--gray);}
+  .stat .value{font-size:22px;font-weight:700;margin:6px 0 2px;}
+  .stat .delta{font-size:10.5px;}
+  .up{color:var(--green);} .down{color:var(--red);}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;}
+  .table th{background:var(--blue);color:#fff;font-size:11px;font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+  .table td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;}
+  .table tbody tr:nth-child(even){background:var(--row-alt);}
+  .table tbody tr:hover{background:var(--blue-light);}
+  .table .num{text-align:right;font-variant-numeric:tabular-nums;}
+  .table .center{text-align:center;}
+  .t-plain th{background:var(--card);color:var(--dark);border-bottom:1px solid var(--line);}
+
+  .badge{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:10px;white-space:nowrap;}
+  .b-green{background:var(--green-bg);color:var(--green);}
+  .b-yellow{background:var(--yellow-bg);color:var(--yellow);}
+  .b-red{background:var(--red-bg);color:var(--red);}
+  .b-blue{background:var(--blue-light);color:var(--blue);}
+  .b-gray{background:var(--card);color:var(--gray);}
+
+  /* inputs */
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:11px;color:var(--gray);}
+  .field input,.field select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:12px;background:#fff;}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--blue);}
+  .form-row{display:flex;gap:12px;flex-wrap:wrap;}
+  .form-row .field{flex:1;min-width:130px;}
+
+  /* steps */
+  .steps{display:flex;gap:0;margin-bottom:16px;}
+  .step{flex:1;display:flex;align-items:center;gap:9px;padding:11px 16px;background:#fff;border:1px solid var(--line);}
+  .step:first-child{border-radius:9px 0 0 9px;}
+  .step:last-child{border-radius:0 9px 9px 0;}
+  .step .n{width:22px;height:22px;border-radius:50%;background:var(--card);color:var(--gray);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+  .step.done .n{background:var(--blue);color:#fff;}
+  .step.done{color:var(--dark);}
+  .step .t{font-size:12px;font-weight:600;}
+  .step .d{font-size:10px;color:var(--gray);}
+
+  /* dropzone */
+  .dropzone{border:2px dashed #C3CBD8;border-radius:10px;background:var(--card);padding:26px;text-align:center;cursor:pointer;}
+  .dropzone:hover{border-color:var(--blue);background:var(--blue-light);}
+  .dropzone .big{font-size:15px;font-weight:600;}
+  .dropzone .small{font-size:11px;color:var(--gray);margin-top:6px;}
+
+  /* status machine */
+  .sm{display:flex;gap:0;margin:6px 0 14px;}
+  .sm .node{flex:1;text-align:center;position:relative;}
+  .sm .node .bar{height:6px;background:var(--line);margin-bottom:7px;}
+  .sm .node:first-child .bar{border-radius:3px 0 0 3px;}
+  .sm .node:last-child .bar{border-radius:0 3px 3px 0;}
+  .sm .node.done .bar{background:var(--green);}
+  .sm .node.cur .bar{background:var(--blue);}
+  .sm .node .lb{font-size:10.5px;color:var(--gray);}
+  .sm .node.cur .lb{color:var(--blue);font-weight:700;}
+  .sm .node.done .lb{color:var(--green);}
+
+  /* payment plan */
+  .plan-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;}
+  .plan-item .pct{width:42px;height:42px;border-radius:8px;background:var(--blue-light);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+  .plan-item .info{flex:1;}
+  .plan-item .info .t{font-size:12px;font-weight:600;}
+  .plan-item .info .s{font-size:10.5px;color:var(--gray);margin-top:2px;}
+  .plan-item .amt{font-size:13px;font-weight:700;}
+
+  /* kanban */
+  .kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;}
+  .kcol{width:210px;flex-shrink:0;}
+  .kcol .khead{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;margin-bottom:9px;}
+  .kcol .khead .cnt{margin-left:auto;background:var(--card);color:var(--gray);font-size:10px;border-radius:9px;padding:1px 8px;}
+  .kcard{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px;margin-bottom:9px;cursor:pointer;}
+  .kcard:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(37,99,235,.10);}
+  .kcard .no{font-size:11px;color:var(--blue);font-weight:700;}
+  .kcard .cust{font-size:12px;font-weight:600;margin:3px 0;}
+  .kcard .meta{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--gray);}
+  .kcard .meta .amt{margin-left:auto;font-weight:700;color:var(--dark);}
+  .kcard .warn{margin-top:6px;font-size:10px;}
+
+  /* quick price */
+  .qp-input{display:flex;gap:10px;}
+  .qp-input input{flex:1;height:44px;font-size:15px;border:2px solid var(--blue);border-radius:9px;padding:0 14px;}
+  .price-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin-top:10px;}
+  .price-card .oe{font-family:Consolas,monospace;font-size:12px;color:var(--blue);font-weight:700;}
+  .price-card .nm{font-size:12px;}
+  .price-card .stock{font-size:10.5px;color:var(--gray);}
+  .price-card .pr{margin-left:auto;text-align:right;}
+  .price-card .pr .p{font-size:16px;font-weight:700;}
+  .price-card .pr .u{font-size:10px;color:var(--gray);}
+
+  /* timeline */
+  .tl-item{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);}
+  .tl-item:last-child{border-bottom:none;}
+  .tl-item .when{width:70px;font-size:10.5px;color:var(--gray);flex-shrink:0;}
+  .tl-item .what{font-size:11.5px;}
+  .tl-item .what b{font-weight:600;}
+
+  /* todo list */
+  .todo{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);}
+  .todo:last-child{border-bottom:none;}
+  .todo .ic{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+  .todo .txt{flex:1;font-size:11.5px;}
+  .todo .txt .s{color:var(--gray);font-size:10.5px;margin-top:2px;}
+  .todo .go{color:var(--blue);font-size:11px;cursor:pointer;white-space:nowrap;}
+
+  /* funnel */
+  .funnel .fr{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .funnel .fr .lbl{width:52px;font-size:11px;color:var(--gray);}
+  .funnel .fr .track{flex:1;height:18px;background:var(--card);border-radius:4px;overflow:hidden;}
+  .funnel .fr .fill{height:100%;background:var(--blue);border-radius:4px;display:flex;align-items:center;justify-content:flex-end;color:#fff;font-size:10px;padding-right:6px;}
+
+  /* quote preview strip */
+  .qt-strip{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px 14px;font-size:11px;color:var(--gray);line-height:1.8;}
+  .qt-strip b{color:var(--dark);}
+
+  .notice{display:flex;gap:9px;align-items:flex-start;background:var(--yellow-bg);border:1px solid #F3E3BE;border-radius:8px;padding:10px 13px;font-size:11.5px;color:#7C5A1B;}
+  .hint{font-size:11px;color:var(--gray);margin-top:8px;line-height:1.7;}
+
+  .stub-wrap{text-align:center;padding:70px 20px;}
+  .stub-wrap .big{font-size:40px;}
+  .stub-wrap h2{margin:14px 0 8px;font-size:18px;}
+  .stub-wrap p{color:var(--gray);font-size:12.5px;line-height:2;}
+
+  .tag-pill{display:inline-block;font-size:10px;padding:2px 8px;border-radius:9px;background:var(--blue-light);color:var(--blue);margin-right:5px;}
+  .foot-note{margin-top:22px;text-align:center;color:#9CA3AF;font-size:10.5px;}
+  /* ====== v0.4 现代浅色主题（设计参考：shadcn/ui、Tabler、Ant Design Pro —— 细边框 / 克制阴影 / 清晰字级 / 图标胶囊） ====== */
+  :root{
+    --blue:#2563EB; --blue-dark:#1D4ED8; --blue-light:#EFF4FE;
+    --dark:#0F172A; --gray:#64748B; --line:#E2E8F0;
+    --card:#F1F5F9; --row-alt:#FAFBFC; --bg:#F6F8FB;
+    --green:#16A34A; --green-bg:#EAF7EE; --yellow:#B45309; --yellow-bg:#FEF6E7;
+    --red:#DC2626; --red-bg:#FDECEC;
+  }
+  body{font-family:"Inter","Segoe UI","Microsoft YaHei",Arial,sans-serif;font-size:13px;line-height:1.55;color:var(--dark);-webkit-font-smoothing:antialiased;}
+
+  /* 侧边栏：白底 + 大写分组标题 + 图标胶囊 + 清晰选中态 */
+  .sidebar{width:224px;background:#FFFFFF;border-right:1px solid var(--line);color:#334155;}
+  .logo{padding:18px 16px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;}
+  .logomark{width:32px;height:32px;flex-shrink:0;border-radius:9px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(37,99,235,.30);}
+  .logo .name{font-size:14.5px;font-weight:700;color:var(--dark);letter-spacing:.2px;}
+  .logo .name .bp{color:var(--blue);}
+  .logo .sub{font-size:10px;color:#94A3B8;margin-top:2px;}
+  .nav-group{padding:12px 0 2px;}
+  .nav-title{font-size:10px;font-weight:700;color:#94A3B8;letter-spacing:.12em;text-transform:uppercase;padding:10px 22px 6px;}
+  .nav-item{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px 0 13px;margin:2px 10px;font-size:13px;font-weight:500;color:#334155;border-left:none;border-radius:10px;cursor:pointer;}
+  .nav-item:hover{background:#F1F5F9;color:var(--dark);}
+  .nav-item.active{background:var(--blue-light);color:var(--blue-dark);border-left-color:transparent;font-weight:600;}
+  .nav-item.active:hover{background:var(--blue-light);}
+  .nav-item .ico{width:26px;height:26px;flex-shrink:0;border-radius:7px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .nav-item:hover .ico{background:#E2E8F0;}
+  .nav-item.active .ico{background:#DBEAFE;}
+  .nav-item .tag{margin-left:auto;font-size:9px;font-weight:600;background:#F1F5F9;color:#94A3B8;border-radius:5px;padding:2px 6px;}
+  .nav-item.active .tag{background:#DBEAFE;color:#1D4ED8;}
+  .sidebar .foot{margin-top:auto;padding:14px 20px;font-size:10px;line-height:1.8;color:#94A3B8;border-top:1px solid var(--line);}
+
+  /* 顶栏 */
+  .topbar{height:56px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);box-shadow:none;}
+  .crumb{font-size:14.5px;font-weight:700;letter-spacing:.2px;}
+  .crumb .sep{color:#CBD5E1;}
+  .crumb .dim{color:#94A3B8;font-weight:500;}
+  .top-search input{width:240px;height:34px;border:1px solid var(--line);border-radius:9px;background:#F8FAFC;font-size:12.5px;}
+  .top-search input:focus{outline:none;border-color:#93C5FD;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+  .bell{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;}
+  .bell:hover{background:var(--blue-light);}
+  .avatar{width:32px;height:32px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);box-shadow:0 1px 2px rgba(15,23,42,.15);}
+  .user-name{font-size:12.5px;font-weight:600;}
+
+  /* 卡片 / 标题 / 按钮 / 表格 */
+  .content{padding:22px 24px 48px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+  .card h3{font-size:13.5px;font-weight:700;letter-spacing:.2px;margin-bottom:14px;}
+  .card h3 .more{font-size:11.5px;font-weight:500;}
+  .page-head{margin-bottom:18px;}
+  .page-head h2{font-size:19px;font-weight:700;letter-spacing:.2px;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+  .stat .label{font-size:11.5px;font-weight:500;}
+  .stat .value{font-size:23px;font-weight:700;letter-spacing:-.3px;margin:7px 0 3px;}
+  .btn{height:34px;padding:0 15px;border-radius:9px;font-size:12.5px;font-weight:500;border:1px solid var(--line);background:#fff;color:#334155;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+  .btn:hover{background:#F8FAFC;border-color:#CBD5E1;color:var(--dark);}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.25);}
+  .btn.primary:hover{background:var(--blue-dark);border-color:var(--blue-dark);color:#fff;}
+  .btn.sm{height:27px;padding:0 11px;font-size:11px;}
+  .table th{background:#F8FAFC;color:#64748B;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--line);}
+  .table td{padding:9px 12px;font-size:12.5px;color:#334155;border-bottom:1px solid #EEF2F7;}
+  .table tbody tr:nth-child(even){background:#FAFBFC;}
+  .table tbody tr:hover{background:var(--blue-light);}
+  .badge{font-weight:600;}
+
+  /* 表单 / 组件 */
+  .field input,.field select{border-radius:9px;border-color:var(--line);}
+  .field input:focus,.field select:focus{border-color:#93C5FD;box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+  .qp-input input{border-radius:11px;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+  .dropzone{border-radius:12px;background:#F8FAFC;}
+  .kcard,.plan-item,.price-card{border-radius:10px;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+  .kcard{transition:box-shadow .15s ease, transform .15s ease;}
+  .kcard:hover{box-shadow:0 4px 12px rgba(15,23,42,.08);transform:translateY(-1px);}
+  .steps .step:first-child{border-radius:10px 0 0 10px;}
+  .steps .step:last-child{border-radius:0 10px 10px 0;}
+  .funnel .fr .track{background:#EEF2F7;}
+  .todo{padding:10px 4px;}
+  .hint{color:#64748B;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ======================= SIDEBAR ======================= -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logomark">H</div>
+      <div>
+        <div class="name">Hanpei <span class="bp">ERP</span></div>
+        <div class="sub">汽配外贸管理系统 · 原型 v0.4</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">工作</div>
+      <div class="nav-item active" data-screen="dashboard"><span class="ico">🏠</span>工作台</div>
+      <div class="nav-item" data-screen="quick-price"><span class="ico">⚡</span>快速查价</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">基础数据</div>
+      <div class="nav-item" data-screen="products"><span class="ico">📦</span>产品中心</div>
+      <div class="nav-item" data-stub="CRM 线索与客户" data-ref="方案 3.2 节"><span class="ico">👥</span>CRM<span class="tag">原型外</span></div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">业务主线</div>
+      <div class="nav-item" data-screen="quote-import"><span class="ico">📥</span>询价导入</div>
+      <div class="nav-item" data-screen="quote-edit"><span class="ico">🧾</span>报价编辑</div>
+      <div class="nav-item" data-screen="orders"><span class="ico">📋</span>销售订单</div>
+      <div class="nav-item" data-stub="采购管理" data-ref="方案 3.5 节"><span class="ico">🛒</span>采购<span class="tag">二期</span></div>
+      <div class="nav-item" data-stub="库存管理" data-ref="方案 3.6 节"><span class="ico">🏬</span>库存<span class="tag">二期</span></div>
+      <div class="nav-item" data-screen="shipping-board"><span class="ico">🚢</span>出运跟单</div>
+      <div class="nav-item" data-stub="单证管理" data-ref="方案 3.8 节"><span class="ico">📄</span>单证<span class="tag">二期</span></div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">财务与支撑</div>
+      <div class="nav-item" data-stub="财务管理" data-ref="方案 3.9 节"><span class="ico">💰</span>财务<span class="tag">三期</span></div>
+      <div class="nav-item" data-stub="报表看板" data-ref="方案 3.10 节"><span class="ico">📊</span>报表<span class="tag">三期</span></div>
+      <div class="nav-item" data-stub="系统管理" data-ref="方案 3.11 节"><span class="ico">⚙️</span>系统管理</div>
+      <div class="nav-item" data-screen="material"><span class="ico">🖼️</span>素材管理</div>
+      <div class="nav-item" data-stub="获客工具" data-ref="方案 3.14 节"><span class="ico">🎯</span>获客工具<span class="tag">二期</span></div>
+    </div>
+
+    <div class="foot">原型仅展示 MVP 核心动线<br>完整规划见《ERP系统规划方案.md》</div>
+  </aside>
+
+  <!-- ======================= MAIN ======================= -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb"><span class="dim">首页</span><span class="sep">/</span><span id="crumbNow">工作台</span></div>
+      <div class="top-search">
+        <input placeholder="全局搜索：OE 号 / 编码 / 客户 / 单号…（Ctrl + K）">
+        <div class="bell">🔔<span class="dot"></span></div>
+        <div class="avatar">李</div>
+        <div class="user-name">李明 · 业务</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============ 工作台 ============ -->
+      <section class="screen active" id="screen-dashboard">
+        <div class="page-head">
+          <h2>工作台</h2>
+          <div class="actions">
+            <button class="btn" onclick="go('quick-price')">⚡ 快速查价</button>
+            <button class="btn" onclick="go('quote-import')">📥 导入询价</button>
+            <button class="btn primary" onclick="go('quote-edit')">＋ 新建报价</button>
+          </div>
+        </div>
+
+        <div class="grid g4" style="margin-bottom:14px;">
+          <div class="stat"><div class="label">本月报价</div><div class="value">23</div><div class="delta up">▲ 较上月 +15%</div></div>
+          <div class="stat"><div class="label">本月成单</div><div class="value">7</div><div class="delta up">▲ 转化率 30.4%</div></div>
+          <div class="stat"><div class="label">本月回款</div><div class="value">SAR 86,420</div><div class="delta up">▲ 达成目标 72%</div></div>
+          <div class="stat"><div class="label">待我处理</div><div class="value" style="color:var(--red)">6</div><div class="delta down">2 项已逾期</div></div>
+        </div>
+
+        <div class="grid g2">
+          <div class="card">
+            <h3>🔔 待办与提醒 <span class="more">全部 →</span></h3>
+            <div class="todo">
+              <div class="ic" style="background:var(--red-bg);color:var(--red)">⏰</div>
+              <div class="txt"><b>PI QT20261101001 已发 5 天未收定金</b><div class="s">客户：Alhamdulillah（利雅得）· 金额 SAR 34,687 · 建议今天催一下</div></div>
+              <div class="go">📋 复制催款话术</div><div class="go" style="margin-left:12px">去催收 →</div>
+            </div>
+            <div class="todo">
+              <div class="ic" style="background:var(--yellow-bg);color:var(--yellow)">🕐</div>
+              <div class="txt"><b>报价单 QT20261103002 明天到期</b><div class="s">客户：Gulf Auto Parts（迪拜）· 22 个型号 · 还没回音</div></div>
+              <div class="go">查看 →</div>
+            </div>
+            <div class="todo">
+              <div class="ic" style="background:var(--red-bg);color:var(--red)">🚚</div>
+              <div class="txt"><b>订单 HP-2610-011 代收回款超期 12 天</b><div class="s">货代：Swift Logistics · 代收 SAR 18,200 · 已到港签收</div></div>
+              <div class="go">跟进 →</div>
+            </div>
+            <div class="todo">
+              <div class="ic" style="background:var(--green-bg);color:var(--green)">💵</div>
+              <div class="txt"><b>尾款待收：订单 HP-2611-003</b><div class="s">70% 尾款 SAR 24,280 · 货已备好，收齐即可出运</div></div>
+              <div class="go">登记收款 →</div>
+            </div>
+            <div class="todo">
+              <div class="ic" style="background:var(--blue-light);color:var(--blue)">💬</div>
+              <div class="txt"><b>新询盘待报价：WhatsApp 客户 Ahmed</b><div class="s">来自 Facebook 帖子「Hyundai 发动机件促销」· 发来 8 个型号</div></div>
+              <div class="go">去报价 →</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:14px;">
+              <h3>📈 我的商机管道</h3>
+              <div class="funnel">
+                <div class="fr"><div class="lbl">询价</div><div class="track"><div class="fill" style="width:100%">23</div></div></div>
+                <div class="fr"><div class="lbl">已报价</div><div class="track"><div class="fill" style="width:65%">15</div></div></div>
+                <div class="fr"><div class="lbl">谈价中</div><div class="track"><div class="fill" style="width:39%">9</div></div></div>
+                <div class="fr"><div class="lbl">成单</div><div class="track"><div class="fill" style="width:30%;background:var(--green)">7</div></div></div>
+              </div>
+              <div class="hint">询价 → 成单转化率 30.4%，高于团队平均 24%</div>
+            </div>
+
+            <div class="card">
+              <h3>🎯 本月目标</h3>
+              <div class="hint" style="margin:0 0 8px;">回款目标 SAR 120,000</div>
+              <div class="funnel">
+                <div class="fr"><div class="lbl">进度</div><div class="track"><div class="fill" style="width:72%">72%</div></div></div>
+              </div>
+              <div class="hint">还差 SAR 33,580，加油 💪</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <h3>📋 我的订单状态一览 <span class="more" onclick="go('orders','销售订单 · 列表')">全部订单 →</span></h3>
+          <table class="table">
+            <thead><tr><th>订单号</th><th>客户</th><th class="num">金额</th><th>付款方式</th><th>分批出运进度</th><th>下一节点</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer">
+                <td style="color:var(--blue);font-weight:600">HP-2611-003</td><td>Alhamdulillah · 利雅得</td><td class="num">SAR 3,137</td><td>T/T 30%+70%</td>
+                <td>已出 0/3 批 · 第 2 批备货 80%</td><td>收尾款</td><td><span class="badge b-yellow">待收尾款</span></td>
+              </tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer">
+                <td style="color:var(--blue);font-weight:600">HP-2611-002</td><td>Gulf Auto Parts · 迪拜</td><td class="num">SAR 31,280</td><td>T/T 30%+70%</td>
+                <td>已出 2/3 批 · 第 3 批备货中</td><td>收第 3 批尾款</td><td><span class="badge b-blue">部分出运</span></td>
+              </tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer">
+                <td style="color:var(--blue);font-weight:600">HP-2610-013</td><td>Al-Omran Auto · 吉达</td><td class="num">SAR 41,200</td><td>货代代收</td>
+                <td>已出 1/2 批 · 第 2 批截关 11-16</td><td>生成装箱单</td><td><span class="badge b-blue">待出运</span></td>
+              </tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer">
+                <td style="color:var(--blue);font-weight:600">HP-2610-011</td><td>Sahara Motors · 开罗</td><td class="num">SAR 18,200</td><td>货到付款代收</td>
+                <td>已出 2/2 批 · 全部签收</td><td>催货代回款</td><td><span class="badge b-red">代收超期 12 天</span></td>
+              </tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer">
+                <td style="color:var(--blue);font-weight:600">HP-2611-006</td><td>Gulf Auto Parts · 迪拜</td><td class="num">SAR 12,400</td><td>T/T 100%</td>
+                <td>未安排批次</td><td>催定金</td><td><span class="badge b-yellow">待收定金</span></td>
+              </tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer">
+                <td style="color:var(--blue);font-weight:600">HP-2609-010</td><td>Falcon Parts · 多哈</td><td class="num">SAR 9,860</td><td>T/T 100%</td>
+                <td>已出 1/1 批 · 已签收</td><td>—</td><td><span class="badge b-gray">已结案</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="hint">点击任意行进入订单详情 · 分批订单显示"已出 X/Y 批"，批次独立跟踪 · 逾期/超期标红</div>
+        </div>
+        <div class="foot-note">汽配外贸 ERP 页面原型 · 仅用于需求确认，非最终视觉</div>
+      </section>
+
+      <!-- ============ 产品中心 ============ -->
+      <section class="screen" id="screen-products">
+        <div class="page-head">
+          <h2>产品中心</h2>
+          <div class="actions">
+            <button class="btn">📥 Excel 导入</button>
+            <button class="btn">🖼 批量上传图片</button>
+            <button class="btn primary">＋ 新增产品</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="form-row">
+            <div class="field" style="flex:2.2"><label>搜索（OE 号 / 编码 / 中英文名称 / 交叉号）</label><input value="25100" placeholder="输入后即时搜索，如 25100-03011"></div>
+            <div class="field"><label>分类</label><select><option>全部分类</option><option>发动机件</option><option>底盘制动</option><option>滤清器/易损件</option></select></div>
+            <div class="field"><label>状态</label><select><option>在售</option><option>全部</option><option>停售</option></select></div>
+            <div class="field" style="flex:0 0 90px;justify-content:flex-end;"><label>&nbsp;</label><button class="btn primary" style="width:100%">查询</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <table class="table">
+            <thead><tr>
+              <th>产品编码</th><th>OE 号</th><th>品名（中 / 英）</th><th>分类</th><th>包装方式</th>
+              <th class="num">库存</th><th class="num">标准价(SAR)</th><th class="center">图片</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+              <tr><td>HP-0001</td><td style="color:var(--blue);font-family:Consolas,monospace">25100-03011</td><td>冷却水泵总成 / Water pump</td><td>发动机件</td><td>标准盒装</td><td class="num">320</td><td class="num">18.60</td><td class="center"><span class="badge b-green">3 张</span></td><td><span class="badge b-green">在售</span></td><td><span class="go" style="color:var(--blue);cursor:pointer">查看 · 编辑</span></td></tr>
+              <tr><td>HP-0002</td><td style="color:var(--blue);font-family:Consolas,monospace">22441-03050</td><td>气门室盖垫 / Valve cover gasket</td><td>发动机件</td><td>标准盒装</td><td class="num">1,050</td><td class="num">3.90</td><td class="center"><span class="badge b-green">2 张</span></td><td><span class="badge b-green">在售</span></td><td><span class="go" style="color:var(--blue);cursor:pointer">查看 · 编辑</span></td></tr>
+              <tr><td>HP-0003</td><td style="color:var(--blue);font-family:Consolas,monospace">23040-03AA0</td><td>活塞环 / Piston ring</td><td>发动机件</td><td>标准盒装</td><td class="num" style="color:var(--red)">42</td><td class="num">12.80</td><td class="center"><span class="badge b-green">4 张</span></td><td><span class="badge b-green">在售</span></td><td><span class="go" style="color:var(--blue);cursor:pointer">查看 · 编辑</span></td></tr>
+              <tr><td>HP-0004</td><td style="color:var(--blue);font-family:Consolas,monospace">25212-03980</td><td>发电机皮带（V带）/ Generator belt</td><td>易损件</td><td>吊卡</td><td class="num">760</td><td class="num">8.90</td><td class="center"><span class="badge b-yellow">1 张</span></td><td><span class="badge b-green">在售</span></td><td><span class="go" style="color:var(--blue);cursor:pointer">查看 · 编辑</span></td></tr>
+              <tr><td>HP-0005</td><td style="color:var(--blue);font-family:Consolas,monospace">25500-23010</td><td>节温器 / Thermostat</td><td>发动机件</td><td>标准盒装</td><td class="num">215</td><td class="num">4.80</td><td class="center"><span class="badge b-green">2 张</span></td><td><span class="badge b-green">在售</span></td><td><span class="go" style="color:var(--blue);cursor:pointer">查看 · 编辑</span></td></tr>
+              <tr><td>HP-0006</td><td style="color:var(--blue);font-family:Consolas,monospace">39210-03720</td><td>氧传感器 / Oxygen sensor</td><td>电气件</td><td>彩盒</td><td class="num">88</td><td class="num">21.50</td><td class="center"><span class="badge b-green">5 张</span></td><td><span class="badge b-green">在售</span></td><td><span class="go" style="color:var(--blue);cursor:pointer">查看 · 编辑</span></td></tr>
+              <tr><td>HP-0007</td><td style="color:var(--blue);font-family:Consolas,monospace">51720-1C000</td><td>前轮轴承 / Front wheel bearing</td><td>底盘制动</td><td>标准盒装</td><td class="num">156</td><td class="num">10.60</td><td class="center"><span class="badge b-red">无图</span></td><td><span class="badge b-green">在售</span></td><td><span class="go" style="color:var(--blue);cursor:pointer">查看 · 编辑</span></td></tr>
+              <tr><td>HP-0008</td><td style="color:var(--blue);font-family:Consolas,monospace">54830-0U000</td><td>前稳定杆连杆 / Front sway bar link</td><td>底盘制动</td><td>标准盒装</td><td class="num">640</td><td class="num">4.15</td><td class="center"><span class="badge b-green">2 张</span></td><td><span class="badge b-green">在售</span></td><td><span class="go" style="color:var(--blue);cursor:pointer">查看 · 编辑</span></td></tr>
+            </tbody>
+          </table>
+          <div class="hint">共 2,417 条产品 · 第 1 / 303 页 · 库存红色表示低于安全库存 · 图片支持按文件名 OE 号批量上传自动匹配，或从素材库同步</div>
+        </div>
+        <div class="foot-note">汽配外贸 ERP 页面原型</div>
+      </section>
+
+      <!-- ============ 询价导入 ============ -->
+      <section class="screen" id="screen-quote-import">
+        <div class="page-head">
+          <h2>询价导入 · 自动匹配</h2>
+          <div class="actions">
+            <button class="btn">📄 下载导入模板</button>
+            <button class="btn primary">生成报价单 →</button>
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="step done"><div class="n">✓</div><div><div class="t">① 导入询价单</div><div class="d">客户 Excel 清单一键导入</div></div></div>
+          <div class="step done"><div class="n">✓</div><div><div class="t">② 自动匹配</div><div class="d">按 OE 号/交叉号匹配产品库</div></div></div>
+          <div class="step"><div class="n">3</div><div><div class="t">③ 确认价格</div><div class="d">按客户价目自动带价</div></div></div>
+          <div class="step"><div class="n">4</div><div><div class="t">④ 生成报价</div><div class="d">QT 版式 PDF / Excel</div></div></div>
+        </div>
+
+        <div class="grid g2" style="margin-bottom:12px;">
+          <div class="card">
+            <h3>📥 已导入询价单</h3>
+            <div class="dropzone">
+              <div class="big">拖入客户询价 Excel 文件</div>
+              <div class="small">支持 .xlsx / .csv · 自动识别 OE 号列</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin:14px 0 10px;">
+              <div style="flex:1;height:1px;background:var(--line)"></div>
+              <span style="font-size:11px;color:var(--gray)">或者直接粘贴 OE 号</span>
+              <div style="flex:1;height:1px;background:var(--line)"></div>
+            </div>
+            <textarea style="width:100%;height:76px;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:Consolas,monospace;font-size:12px;resize:vertical;">28113-3X000
+97133-2E210
+25212-03980   54830-0U000, 51720-1C000</textarea>
+            <button class="btn primary sm" style="margin-top:9px;">匹配产品（支持换行 / 空格 / 逗号分隔）</button>
+            <div class="hint">当前批次：<b>询价单-Alhamdulillah-1113.xlsx</b> · 42 行 · 客户：Alhamdulillah（利雅得，SAR）；粘贴的型号自动并入本批询价一起匹配报价</div>
+          </div>
+          <div class="card">
+            <h3>📊 匹配结果</h3>
+            <div class="plan-item" style="border-color:#BFE3C8"><div class="pct" style="background:var(--green-bg);color:var(--green)">38</div><div class="info"><div class="t">自动匹配成功</div><div class="s">按 OE 号精确命中产品库</div></div></div>
+            <div class="plan-item" style="border-color:#F3E3BE"><div class="pct" style="background:var(--yellow-bg);color:var(--yellow)">3</div><div class="info"><div class="t">待人工确认</div><div class="s">疑似替代型号，点击查看</div></div></div>
+            <div class="plan-item" style="border-color:#F5C2C2"><div class="pct" style="background:var(--red-bg);color:var(--red)">1</div><div class="info"><div class="t">未匹配</div><div class="s">产品库无此型号，可标记询价采购</div></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>匹配明细（42 行） <span class="more">仅看未匹配 / 待确认</span></h3>
+          <table class="table">
+            <thead><tr>
+              <th style="width:36px">#</th><th>客户型号（原样）</th><th>匹配状态</th><th>系统产品</th><th>OE 号</th>
+              <th class="num">数量</th><th class="num">客户价(SAR)</th><th class="num">建议价(SAR)</th><th class="num">毛利率</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+              <tr><td>1</td><td style="font-family:Consolas,monospace">25100-03011</td><td><span class="badge b-green">✓ 已匹配</span></td><td>冷却水泵总成 / Water pump</td><td style="font-family:Consolas,monospace">25100-03011</td><td class="num">50</td><td class="num">30.25</td><td class="num">30.25</td><td class="num" style="color:var(--green)">38%</td><td><span style="color:var(--blue);cursor:pointer">编辑</span></td></tr>
+              <tr><td>2</td><td style="font-family:Consolas,monospace">2244103050</td><td><span class="badge b-green">✓ 已匹配</span></td><td>气门室盖垫 / Valve cover gasket</td><td style="font-family:Consolas,monospace">22441-03050</td><td class="num">100</td><td class="num">6.60</td><td class="num">6.60</td><td class="num" style="color:var(--green)">41%</td><td><span style="color:var(--blue);cursor:pointer">编辑</span></td></tr>
+              <tr style="background:var(--yellow-bg)"><td>3</td><td style="font-family:Consolas,monospace">23040-2B001</td><td><span class="badge b-yellow">⚠ 待确认</span></td><td>活塞环 / Piston ring（疑似替代）</td><td style="font-family:Consolas,monospace">23040-03AA0</td><td class="num">20</td><td class="num">19.25</td><td class="num">19.25</td><td class="num" style="color:var(--green)">33%</td><td><span style="color:var(--blue);cursor:pointer">确认替代</span></td></tr>
+              <tr><td>4</td><td style="font-family:Consolas,monospace">25212-03980</td><td><span class="badge b-green">✓ 已匹配</span></td><td>发电机皮带（V带）/ Generator belt</td><td style="font-family:Consolas,monospace">25212-03980</td><td class="num">40</td><td class="num">15.40</td><td class="num">15.40</td><td class="num" style="color:var(--green)">36%</td><td><span style="color:var(--blue);cursor:pointer">编辑</span></td></tr>
+              <tr style="background:var(--red-bg)"><td>5</td><td style="font-family:Consolas,monospace">26410-2G000</td><td><span class="badge b-red">✗ 未匹配</span></td><td style="color:var(--gray)">产品库暂无此型号</td><td>—</td><td class="num">50</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span style="color:var(--blue);cursor:pointer">新建产品 · 询价采购</span></td></tr>
+              <tr><td>6</td><td style="font-family:Consolas,monospace">25500-23010</td><td><span class="badge b-green">✓ 已匹配</span></td><td>节温器 / Thermostat</td><td style="font-family:Consolas,monospace">25500-23010</td><td class="num">50</td><td class="num">8.25</td><td class="num">8.25</td><td class="num" style="color:var(--green)">40%</td><td><span style="color:var(--blue);cursor:pointer">编辑</span></td></tr>
+            </tbody>
+          </table>
+          <div class="hint">OE 号忽略横杠/空格差异自动匹配（2244103050 = 22441-03050）· 建议价来自客户价目协议，毛利率低于 15% 自动标红并触发审批</div>
+        </div>
+        <div class="foot-note">汽配外贸 ERP 页面原型</div>
+      </section>
+
+      <!-- ============ 报价编辑 ============ -->
+      <section class="screen" id="screen-quote-edit">
+        <div class="page-head">
+          <h2>报价编辑 <span class="badge b-blue" style="vertical-align:middle">草稿 QT20261114001</span></h2>
+          <div class="actions">
+            <button class="btn">保存草稿</button>
+            <span class="hint" style="align-self:center;margin-right:4px;">✓ 已自动保存 15:28</span>
+            <button class="btn">提交审批</button>
+            <button class="btn primary">生成报价单 PDF</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="form-row">
+            <div class="field"><label>客户</label><select><option>Alhamdulillah（利雅得，沙特）</option></select></div>
+            <div class="field"><label>币种</label><select><option>SAR</option><option>USD</option><option>AED</option></select></div>
+            <div class="field"><label>汇率（锁定）</label><input value="1 USD = 3.75 SAR"></div>
+            <div class="field"><label>有效期至</label><input value="2026-11-24"></div>
+            <div class="field"><label>付款条款</label><select><option>T/T 30% 定金 + 70% 发货前</option><option>100% 发货前</option><option>货到付款（物流代收）</option></select></div>
+            <div class="field"><label>收款账户</label><select><option>Banking Circle（丹麦）</option><option>账户 2</option></select></div>
+          </div>
+          <div class="hint">客户信息来自 CRM：选择客户自动带出联系人/地址（BUYER 栏）、币种、付款条款与专属协议价；新客户可 <span style="color:var(--blue);cursor:pointer">＋ 快速建档</span> 直接创建 CRM 档案，不打断报价</div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <h3>报价明细 <span class="more">＋ 添加行 · 从询价单带入</span></h3>
+          <div style="display:flex;gap:8px;margin-bottom:6px;">
+            <input style="flex:1;height:34px;border:1px solid var(--blue);border-radius:7px;padding:0 12px;font-size:12.5px;" placeholder="🔍 模糊搜索产品直接加入报价：OE 号 / 编码 / 中英文名称（试试输入 filter、水泵、25100）…">
+            <button class="btn primary">搜索添加</button>
+          </div>
+          <div class="hint" style="margin:0 0 10px;">输入即出候选列表（含库存与客户协议价），点击一行直接加入下方明细；重复添加自动合并数量；数量支持"按箱"输入自动换算 pcs</div>
+          <table class="table">
+            <thead><tr>
+              <th style="width:36px">#</th><th>OE 号</th><th>品名</th><th>PACKAGE</th><th>单位</th>
+              <th class="num">数量</th><th class="num">单价(SAR)</th><th class="num">金额(SAR)</th><th class="num">成本</th><th class="num">毛利率</th><th></th>
+            </tr></thead>
+            <tbody>
+              <tr><td>1</td><td style="font-family:Consolas,monospace">25100-03011</td><td>Water pump</td><td>标准盒装</td><td>pcs</td><td class="num">50</td><td class="num">30.25</td><td class="num">1,512.50</td><td class="num" style="color:#9CA3AF">18.60</td><td class="num" style="color:var(--green)">38%</td><td>✕</td></tr>
+              <tr><td>2</td><td style="font-family:Consolas,monospace">22441-03050</td><td>Valve cover gasket</td><td>标准盒装</td><td>pcs</td><td class="num">100</td><td class="num">6.60</td><td class="num">660.00</td><td class="num" style="color:#9CA3AF">3.90</td><td class="num" style="color:var(--green)">41%</td><td>✕</td></tr>
+              <tr><td>3</td><td style="font-family:Consolas,monospace">25212-03980</td><td>Generator belt</td><td>吊卡</td><td>pcs</td><td class="num">40</td><td class="num">15.40</td><td class="num">616.00</td><td class="num" style="color:#9CA3AF">8.90</td><td class="num" style="color:var(--green)">36%</td><td>✕</td></tr>
+              <tr><td>4</td><td style="font-family:Consolas,monospace">25500-23010</td><td>Thermostat</td><td>标准盒装</td><td>pcs</td><td class="num">50</td><td class="num">8.25</td><td class="num">412.50</td><td class="num" style="color:#9CA3AF">4.80</td><td class="num" style="color:var(--green)">40%</td><td>✕</td></tr>
+            </tbody>
+          </table>
+
+          <div class="grid g2" style="margin-top:14px;">
+            <div>
+              <div class="notice">
+                <span>💡</span>
+                <div><b>成本列与底价仅业务员不可见</b>（字段权限脱敏）。毛利率低于 15% 或低于底价时，"提交审批"自动触发主管审批；整单折扣超过 5% 同样触发审批。</div>
+              </div>
+              <div class="qt-strip" style="margin-top:12px;">
+                <b>生成的报价单按 QT 版式输出</b>（与现有报价单完全同款）：SELLER/BUYER 卡片 → 条款卡片 → 明细表（OE NO./品名/PACKAGE/UNIT/QTY/单价/金额）→ Subtotal / Discount (2%) / TOTAL → 付款条款自动拆分金额 → 银行信息 → 有效期页脚。支持阿拉伯语客户名。
+              </div>
+            </div>
+            <div>
+              <div class="plan-item"><div class="pct">Σ</div><div class="info"><div class="t">小计 Subtotal</div></div><div class="amt">SAR 3,201.00</div></div>
+              <div class="plan-item"><div class="pct" style="background:var(--yellow-bg);color:var(--yellow)">%</div><div class="info"><div class="t">整单折扣 <span class="badge b-yellow">2%（权限内）</span></div></div><div class="amt" style="color:var(--red)">− SAR 64.02</div></div>
+              <div class="plan-item" style="border-color:var(--blue)"><div class="pct" style="background:var(--blue);color:#fff">=</div><div class="info"><div class="t">总计 TOTAL</div></div><div class="amt" style="font-size:16px">SAR 3,136.98</div></div>
+              <div class="qt-strip">
+                <b>付款条款自动拆分：</b><br>
+                T/T 30%（定金）— SAR 941.09<br>
+                T/T 70%（发货前）— SAR 2,195.89
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="foot-note">汽配外贸 ERP 页面原型</div>
+      </section>
+
+      <!-- ============ 快速查价 ============ -->
+      <section class="screen" id="screen-quick-price">
+        <div class="page-head">
+          <h2>⚡ 快速查价 <span style="font-size:12px;color:var(--gray);font-weight:400">— WhatsApp 沟通场景，输入型号秒查价格</span></h2>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="qp-input">
+            <input placeholder="输入型号，回车查价（支持 OE 号 / 交叉号，忽略横杠空格）…" value="28113-3X000">
+            <button class="btn primary" style="height:44px;padding:0 22px;">查 价</button>
+          </div>
+          <div class="price-card">
+            <div>
+              <div class="oe">28113-3X000</div>
+              <div class="nm">空气滤芯 / Air filter</div>
+              <div class="stock">库存 210 · 标准盒装 · 12 pcs/箱</div>
+            </div>
+            <div class="pr">
+              <div class="p">SAR 5.50</div>
+              <div class="u">客户价（Alhamdulillah 协议价）</div>
+            </div>
+            <button class="btn sm primary">加入报价片段</button>
+          </div>
+          <div class="price-card">
+            <div>
+              <div class="oe">97133-2E210</div>
+              <div class="nm">空调滤芯 / Cabin air filter</div>
+              <div class="stock">库存 340 · 标准盒装 · 12 pcs/箱</div>
+            </div>
+            <div class="pr">
+              <div class="p">SAR 5.50</div>
+              <div class="u">客户价（Alhamdulillah 协议价）</div>
+            </div>
+            <button class="btn sm">加入报价片段</button>
+          </div>
+          <div class="hint">回车可连续查多个型号 · 找不到时提示"产品库暂无，询价采购？" · 底价与成本不显示</div>
+        </div>
+
+        <div class="grid g2">
+          <div class="card">
+            <h3>已选型号（报价片段） <span class="more">清空</span></h3>
+            <table class="table">
+              <thead><tr><th>OE 号</th><th>品名</th><th class="num">数量</th><th class="num">单价(SAR)</th><th class="num">金额</th><th></th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:Consolas,monospace">28113-3X000</td><td>Air filter</td><td class="num">50</td><td class="num">5.50</td><td class="num">275.00</td><td>✕</td></tr>
+                <tr><td style="font-family:Consolas,monospace">25212-03980</td><td>Generator belt</td><td class="num">30</td><td class="num">15.40</td><td class="num">462.00</td><td>✕</td></tr>
+              </tbody>
+            </table>
+            <div style="margin-top:12px;display:flex;gap:8px;">
+              <button class="btn primary">导出价格片段（简版报价）</button>
+              <button class="btn">转为完整报价单</button>
+            </div>
+            <div class="hint">导出的简版报价带公司抬头和有效期，可直接截图/发 PDF 给 WhatsApp 客户</div>
+          </div>
+          <div class="card">
+            <h3>最近查价记录</h3>
+            <div class="tl-item"><div class="when">14:32</div><div class="what"><b>28113-3X000</b> 空气滤芯 → SAR 5.50</div></div>
+            <div class="tl-item"><div class="when">14:31</div><div class="what"><b>97133-2E210</b> 空调滤芯 → SAR 5.50</div></div>
+            <div class="tl-item"><div class="when">11:20</div><div class="what"><b>39210-2G155</b> 氧传感器 → SAR 37.40</div></div>
+            <div class="tl-item"><div class="when">10:05</div><div class="what"><b>51720-2H000</b> 前轮轴承 → SAR 19.25</div></div>
+          </div>
+        </div>
+        <div class="foot-note">汽配外贸 ERP 页面原型</div>
+      </section>
+
+      <!-- ============ 订单列表 ============ -->
+      <section class="screen" id="screen-orders">
+        <div class="page-head">
+          <h2>销售订单 · 全部订单</h2>
+          <div class="actions">
+            <button class="btn">导出 Excel</button>
+            <button class="btn">筛选：全部状态 ▾</button>
+            <button class="btn primary">＋ 新建订单</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="form-row">
+            <div class="field" style="flex:2"><label>搜索（订单号 / 客户 / 型号）</label><input placeholder="如 HP-2611、Alhamdulillah、25100-03011"></div>
+            <div class="field"><label>状态</label><select><option>全部状态</option><option>待收定金</option><option>备货中</option><option>待收尾款</option><option>待出运</option><option>已出运</option><option>代收回款</option><option>已结案</option></select></div>
+            <div class="field"><label>业务员</label><select><option>全部</option><option>李明</option><option>王芳</option></select></div>
+            <div class="field"><label>付款方式</label><select><option>全部</option><option>T/T</option><option>货代代收</option></select></div>
+            <div class="field"><label>日期范围</label><input value="2026-09-01 ~ 今天"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <table class="table">
+            <thead><tr>
+              <th>订单号</th><th>客户</th><th>下单日期</th><th class="num">金额</th><th>币种</th><th>付款方式</th>
+              <th>分批出运</th><th>交期</th><th>业务员</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer"><td style="color:var(--blue);font-weight:600">HP-2611-007</td><td>Ahmed Trading · 利雅得</td><td>11-14</td><td class="num">5,230</td><td>SAR</td><td>T/T 30%+70%</td><td>未安排</td><td>12-30</td><td>王芳</td><td><span class="badge b-yellow">待收定金</span></td><td>查看</td></tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer"><td style="color:var(--blue);font-weight:600">HP-2611-006</td><td>Gulf Auto Parts · 迪拜</td><td>11-12</td><td class="num">12,400</td><td>SAR</td><td>T/T 100%</td><td>未安排</td><td>12-25</td><td>李明</td><td><span class="badge b-yellow">待收定金</span></td><td>查看</td></tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer"><td style="color:var(--blue);font-weight:600">HP-2611-003</td><td>Alhamdulillah · 利雅得</td><td>11-03</td><td class="num">3,137</td><td>SAR</td><td>T/T 30%+70%</td><td>0/3 批</td><td>12-18</td><td>李明</td><td><span class="badge b-yellow">待收尾款</span></td><td>查看</td></tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer"><td style="color:var(--blue);font-weight:600">HP-2611-002</td><td>Gulf Auto Parts · 迪拜</td><td>11-01</td><td class="num">31,280</td><td>SAR</td><td>T/T 30%+70%</td><td>2/3 批</td><td>12-15</td><td>李明</td><td><span class="badge b-blue">部分出运</span></td><td>查看</td></tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer"><td style="color:var(--blue);font-weight:600">HP-2610-015</td><td>Sahara Motors · 开罗</td><td>10-28</td><td class="num">7,420</td><td>USD</td><td>T/T 30%+70%</td><td>0/2 批</td><td>12-05</td><td>王芳</td><td><span class="badge b-yellow">待收尾款</span></td><td>查看</td></tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer"><td style="color:var(--blue);font-weight:600">HP-2610-013</td><td>Al-Omran Auto · 吉达</td><td>10-25</td><td class="num">41,200</td><td>SAR</td><td>货代代收</td><td>1/2 批</td><td>12-10</td><td>李明</td><td><span class="badge b-blue">待出运</span></td><td>查看</td></tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer"><td style="color:var(--blue);font-weight:600">HP-2610-011</td><td>Sahara Motors · 开罗</td><td>10-18</td><td class="num">18,200</td><td>SAR</td><td>货到付款代收</td><td>2/2 批</td><td>11-10</td><td>李明</td><td><span class="badge b-red">代收超期</span></td><td>查看</td></tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer"><td style="color:var(--blue);font-weight:600">HP-2609-021</td><td>Al-Omran Auto · 吉达</td><td>09-22</td><td class="num">33,400</td><td>SAR</td><td>货到付款代收</td><td>3/3 批</td><td>10-30</td><td>王芳</td><td><span class="badge b-green">代收回款</span></td><td>查看</td></tr>
+              <tr onclick="go('order-detail','销售订单 · 详情')" style="cursor:pointer"><td style="color:var(--blue);font-weight:600">HP-2609-010</td><td>Falcon Parts · 多哈</td><td>09-15</td><td class="num">9,860</td><td>SAR</td><td>T/T 100%</td><td>1/1 批</td><td>10-20</td><td>李明</td><td><span class="badge b-gray">已结案</span></td><td>查看</td></tr>
+            </tbody>
+          </table>
+          <div class="hint">共 156 张订单 · 第 1 / 16 页 · 点击任意行进入订单详情 · 分批订单显示"已出 X/Y 批" · 逾期交期与超期回款自动标红</div>
+        </div>
+        <div class="foot-note">汽配外贸 ERP 页面原型</div>
+      </section>
+
+      <!-- ============ 订单详情 ============ -->
+      <section class="screen" id="screen-order-detail">
+        <div class="page-head">
+          <h2>销售订单 <span class="badge b-blue" style="vertical-align:middle">HP-2611-003</span> <span class="badge b-yellow" style="vertical-align:middle">待收尾款</span></h2>
+          <div class="actions">
+            <button class="btn">生成 PI</button>
+            <button class="btn">登记收款</button>
+            <button class="btn primary">生成出运单</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="sm">
+            <div class="node done"><div class="bar"></div><div class="lb">✓ 待收定金</div></div>
+            <div class="node done"><div class="bar"></div><div class="lb">✓ 备货中</div></div>
+            <div class="node cur"><div class="bar"></div><div class="lb">● 待收尾款</div></div>
+            <div class="node"><div class="bar"></div><div class="lb">待出运</div></div>
+            <div class="node"><div class="bar"></div><div class="lb">已出运</div></div>
+            <div class="node"><div class="bar"></div><div class="lb">代收回款</div></div>
+            <div class="node"><div class="bar"></div><div class="lb">已结案</div></div>
+          </div>
+          <div class="hint" style="margin:0;">财务登记收款后状态自动推进：收定金 → 备货中；收尾款 → 待出运；代收回款 → 已结案。老客户货到付款订单跳过"待收定金"。</div>
+        </div>
+
+        <div class="grid g2">
+          <div>
+            <div class="card" style="margin-bottom:12px;">
+              <h3>订单明细</h3>
+              <table class="table">
+                <thead><tr><th>OE 号</th><th>品名</th><th class="num">数量</th><th class="num">单价(SAR)</th><th class="num">金额(SAR)</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-family:Consolas,monospace">25100-03011</td><td>Water pump</td><td class="num">50</td><td class="num">30.25</td><td class="num">1,512.50</td></tr>
+                  <tr><td style="font-family:Consolas,monospace">22441-03050</td><td>Valve cover gasket</td><td class="num">100</td><td class="num">6.60</td><td class="num">660.00</td></tr>
+                  <tr><td style="font-family:Consolas,monospace">25212-03980</td><td>Generator belt</td><td class="num">40</td><td class="num">15.40</td><td class="num">616.00</td></tr>
+                  <tr><td style="font-family:Consolas,monospace">25500-23010</td><td>Thermostat</td><td class="num">50</td><td class="num">8.25</td><td class="num">412.50</td></tr>
+                </tbody>
+              </table>
+              <div class="hint">总额（含 2% 折扣）：SAR 3,136.98 · FOB 广州 → Dubai · 交期 45 天 · 来源：Facebook「Hyundai 发动机件促销」帖</div>
+            </div>
+
+            <div class="card" style="margin-bottom:12px;">
+              <h3>分批出运明细 <span class="more">＋ 新增批次 · 批次转出运单</span></h3>
+              <table class="table">
+                <thead><tr><th>批次</th><th>出运内容</th><th class="num">数量</th><th class="num">箱数 / 体积</th><th>提单号</th><th>状态</th><th class="num">本批金额</th></tr></thead>
+                <tbody>
+                  <tr><td><b>第 1 批</b></td><td>Water pump ×20 · Valve cover gasket ×40</td><td class="num">60</td><td class="num">1 CTN / 0.62 CBM</td><td style="font-family:Consolas,monospace">COSU6281…</td><td><span class="badge b-green">已出运 · 在途</span></td><td class="num">SAR 1,064</td></tr>
+                  <tr><td><b>第 2 批</b></td><td>Water pump ×30 · Generator belt ×40</td><td class="num">70</td><td class="num">1 CTN / 0.71 CBM</td><td>—</td><td><span class="badge b-yellow">备货中</span></td><td class="num">SAR 1,525</td></tr>
+                  <tr><td><b>第 3 批</b></td><td>Valve cover gasket ×60 · Thermostat ×50</td><td class="num">110</td><td class="num">未安排</td><td>—</td><td><span class="badge b-gray">未安排</span></td><td class="num">SAR 548</td></tr>
+                </tbody>
+              </table>
+              <div class="hint">一张订单可拆多批发货：每批独立生成出运单/装箱单/单证、独立跟踪状态与收款；利润按批次归集，全部批次完成后订单自动进入"已结案"。分批可按客户指令灵活拆分，不受行项限制。</div>
+            </div>
+
+            <div class="card">
+              <h3>收款计划与动态 <span class="more">变更记录 · 审批记录</span></h3>
+              <div class="plan-item">
+                <div class="pct" style="background:var(--green-bg);color:var(--green)">30%</div>
+                <div class="info"><div class="t">定金 T/T <span class="badge b-green">已收</span></div><div class="s">2026-11-05 到账 · 水单 T/T-88213 · 结汇汇率 3.74</div></div>
+                <div class="amt">SAR 941.09</div>
+              </div>
+              <div class="plan-item">
+                <div class="pct">70%</div>
+                <div class="info"><div class="t">尾款 T/T（发货前） <span class="badge b-yellow">待收</span></div><div class="s">货已备好 · 收齐自动流转"待出运"并提醒跟单</div></div>
+                <div class="amt">SAR 2,195.89</div>
+              </div>
+              <div class="hint">催办：PI 发出满 3 天未收定金自动提醒；出运后代收回款超期 7 天自动提醒（站内 + 飞书）</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:12px;">
+              <h3>💰 利润预估</h3>
+              <div class="tl-item"><div class="when">售价</div><div class="what" style="text-align:right;width:100%"><b>SAR 3,201.00</b></div></div>
+              <div class="tl-item"><div class="when">采购成本</div><div class="what" style="text-align:right;width:100%">− SAR 1,936.00</div></div>
+              <div class="tl-item"><div class="when">运费分摊</div><div class="what" style="text-align:right;width:100%">− SAR 210.00 <span class="badge b-gray">拼柜按体积分摊</span></div></div>
+              <div class="tl-item"><div class="when">折扣</div><div class="what" style="text-align:right;width:100%">− SAR 64.02</div></div>
+              <div class="tl-item"><div class="when">退税预估</div><div class="what" style="text-align:right;width:100%">+ SAR 152.00</div></div>
+              <div class="tl-item"><div class="when"><b>预估净利</b></div><div class="what" style="text-align:right;width:100%;color:var(--green);font-size:15px"><b>SAR 1,142.98（36.5%）</b></div></div>
+              <div class="hint">出运后按实际成本/运费刷新；结案后利润锁定，进入提成计算（按最终回款 × 1.5%）</div>
+            </div>
+
+            <div class="card">
+              <h3>跟进记录</h3>
+              <div class="tl-item"><div class="when">11-05</div><div class="what"><b>李明</b>：客户付定金，已通知备货</div></div>
+              <div class="tl-item"><div class="when">11-03</div><div class="what"><b>李明</b>：客户确认订单，发送 PI（WhatsApp）</div></div>
+              <div class="tl-item"><div class="when">11-01</div><div class="what"><b>李明</b>：报价 QT20261101001 已发送，客户砍价 3% 后成交</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="foot-note">汽配外贸 ERP 页面原型</div>
+      </section>
+
+      <!-- ============ 跟单看板 ============ -->
+      <section class="screen" id="screen-shipping-board">
+        <div class="page-head">
+          <h2>出运跟单看板</h2>
+          <div class="actions">
+            <button class="btn">按业务员筛选</button>
+            <button class="btn">本月</button>
+            <button class="btn primary">＋ 新建出运单</button>
+          </div>
+        </div>
+
+        <div class="kanban">
+          <div class="kcol">
+            <div class="khead" style="color:var(--yellow)">● 待收定金 <span class="cnt">2</span></div>
+            <div class="kcard"><div class="no">HP-2611-006</div><div class="cust">Gulf Auto Parts · 迪拜</div><div class="meta"><span>PI 已发 5 天</span><span class="amt">SAR 12,400</span></div><div class="warn" style="color:var(--red)">⏰ 该催定金了</div></div>
+            <div class="kcard"><div class="no">HP-2611-007</div><div class="cust">Ahmed Trading · 利雅得</div><div class="meta"><span>PI 已发 1 天</span><span class="amt">SAR 5,230</span></div></div>
+          </div>
+          <div class="kcol">
+            <div class="khead" style="color:var(--blue)">● 备货中 <span class="cnt">3</span></div>
+            <div class="kcard"><div class="no">HP-2611-003</div><div class="cust">Alhamdulillah · 利雅得</div><div class="meta"><span>采购已到货 80%</span><span class="amt">SAR 3,137</span></div><div class="warn" style="color:var(--yellow)">⚠ 剩余 1 个型号预计 11-18 到</div></div>
+            <div class="kcard"><div class="no">HP-2611-004</div><div class="cust">Al-Omran Auto · 吉达</div><div class="meta"><span>全部到货</span><span class="amt">SAR 28,900</span></div></div>
+            <div class="kcard"><div class="no">HP-2611-005</div><div class="cust">Falcon Parts · 多哈</div><div class="meta"><span>备货 40%</span><span class="amt">SAR 9,760</span></div></div>
+          </div>
+          <div class="kcol">
+            <div class="khead" style="color:var(--yellow)">● 待收尾款 <span class="cnt">2</span></div>
+            <div class="kcard"><div class="no">HP-2611-002</div><div class="cust">Gulf Auto Parts · 迪拜</div><div class="meta"><span>尾款 70%</span><span class="amt">SAR 21,900</span></div></div>
+            <div class="kcard"><div class="no">HP-2610-015</div><div class="cust">Sahara Motors · 开罗</div><div class="meta"><span>尾款 70%</span><span class="amt">SAR 7,420</span></div></div>
+          </div>
+          <div class="kcol">
+            <div class="khead" style="color:var(--blue)">● 待出运 <span class="cnt">1</span></div>
+            <div class="kcard"><div class="no">HP-2610-013</div><div class="cust">Al-Omran Auto · 吉达</div><div class="meta"><span>已订舱 · 截关 11-16</span><span class="amt">SAR 41,200</span></div><div class="warn" style="color:var(--blue)">📦 装箱单待生成</div></div>
+          </div>
+          <div class="kcol">
+            <div class="khead" style="color:var(--green)">● 已出运 <span class="cnt">4</span></div>
+            <div class="kcard"><div class="no">HP-2610-011</div><div class="cust">Sahara Motors · 开罗</div><div class="meta"><span>已到港 · ETA 11-10</span><span class="amt">SAR 18,200</span></div><div class="warn" style="color:var(--red)">⏰ 代收回款超期 12 天</div></div>
+            <div class="kcard"><div class="no">HP-2610-012</div><div class="cust">Falcon Parts · 多哈</div><div class="meta"><span>在途 · ETA 11-22</span><span class="amt">SAR 26,500</span></div></div>
+            <div class="kcard"><div class="no">HP-2610-009</div><div class="cust">Ahmed Trading · 利雅得</div><div class="meta"><span>在途 · ETA 11-25</span><span class="amt">SAR 8,060</span></div></div>
+            <div class="kcard"><div class="no">HP-2610-010</div><div class="cust">Alhamdulillah · 利雅得</div><div class="meta"><span>已签收</span><span class="amt">SAR 34,687</span></div></div>
+          </div>
+          <div class="kcol">
+            <div class="khead" style="color:var(--green)">● 代收回款 <span class="cnt">3</span></div>
+            <div class="kcard"><div class="no">HP-2610-011</div><div class="cust">Sahara Motors · 开罗</div><div class="meta"><span>货代：Swift</span><span class="amt">SAR 18,200</span></div><div class="warn" style="color:var(--red)">⏰ 超期 12 天未回款</div></div>
+            <div class="kcard"><div class="no">HP-2609-021</div><div class="cust">Al-Omran Auto · 吉达</div><div class="meta"><span>货代：Swift</span><span class="amt">SAR 33,400</span></div></div>
+            <div class="kcard"><div class="no">HP-2609-018</div><div class="cust">Falcon Parts · 多哈</div><div class="meta"><span>已回款待核销</span><span class="amt">SAR 12,800</span></div></div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:10px;">卡片含：订单号 / 客户 / 当前节点 / 金额 / 逾期预警 · 点击卡片进入订单详情 · 逾期和超期催收自动标红并推送飞书 · 收款到账卡片自动流转到下一列</div>
+        <div class="foot-note">汽配外贸 ERP 页面原型</div>
+      </section>
+
+      <!-- ============ 素材管理 ============ -->
+      <section class="screen" id="screen-material">
+        <div class="page-head">
+          <h2>素材管理 <span class="badge b-blue" style="vertical-align:middle">对接素材库 API</span></h2>
+          <div class="actions">
+            <button class="btn">⚙️ 同步配置</button>
+            <button class="btn">🔄 立即同步</button>
+            <button class="btn primary">⤓ 批量下载原图</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="qp-input">
+            <input placeholder="模糊搜索：OE 号 / 品名 / 关键字（支持批量，空格/逗号分隔）…" value="25100-03011 水泵">
+            <button class="btn primary" style="height:44px;padding:0 22px;">检 索</button>
+          </div>
+          <div class="hint">接口：GET /api/v1/images/search?q=… · OE 号忽略横杠空格差异，关键字模糊匹配品名/标签 · 缩略图秒开，点开看原图 · 最后同步：今天 08:00（每晚增量同步到本地缓存）</div>
+        </div>
+
+        <div class="card">
+          <h3>检索结果：2 个型号 · 5 张图片 <span class="more">切换：按型号分组 / 平铺</span></h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:14px;">
+            <label style="font-size:11.5px;color:var(--gray);display:flex;align-items:center;gap:6px;"><input type="checkbox" checked> 全选</label>
+            <span class="badge b-blue">已选 3 张</span>
+            <span style="width:1px;height:18px;background:var(--line);"></span>
+            <span style="font-size:11.5px;color:var(--gray);">水印模板</span>
+            <select style="height:28px;border:1px solid var(--line);border-radius:7px;font-size:11.5px;padding:0 8px;"><option>Facebook 通用（Logo + WhatsApp）</option><option>仅 Logo</option><option>无水印</option></select>
+            <button class="btn sm">预览水印</button>
+            <span style="flex:1"></span>
+            <button class="btn sm" onclick="document.getElementById('wmModal').style.display='flex'">⚙️ 水印模板管理</button>
+            <button class="btn sm">📋 复制选中图片</button>
+            <button class="btn sm">📝 复制英文文案</button>
+            <button class="btn sm primary">⤓ 批量下载（zip）</button>
+          </div>
+
+          <div class="hint" style="margin:0 0 8px;"><b style="color:var(--dark)">25100-03011</b> · 冷却水泵总成 / Water pump · 3 张</div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;">
+            <div style="width:148px;">
+              <div style="width:148px;height:148px;border-radius:10px;background:linear-gradient(135deg,#DBEAFE,#93C5FD);display:flex;align-items:center;justify-content:center;font-size:34px;position:relative;overflow:hidden;">
+                📷
+                <div style="position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:5px;background:var(--blue);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;">✓</div>
+                <div style="position:absolute;left:0;right:0;top:52px;text-align:center;transform:rotate(-22deg);color:rgba(255,255,255,.88);font-size:10px;font-weight:700;text-shadow:0 1px 2px rgba(15,23,42,.35);">Hanpei Auto Parts<br>WhatsApp +86 13522862025</div>
+              </div>
+              <div class="hint" style="margin:6px 0 0;">主图 · <span style="color:var(--yellow)">水印预览</span> · <span style="color:var(--blue);cursor:pointer">📋 复制</span> · <span style="color:var(--blue);cursor:pointer">原图</span></div>
+            </div>
+            <div style="width:148px;">
+              <div style="width:148px;height:148px;border-radius:10px;background:linear-gradient(135deg,#D1FAE5,#6EE7B7);display:flex;align-items:center;justify-content:center;font-size:34px;position:relative;overflow:hidden;">
+                📷
+                <div style="position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:5px;background:var(--blue);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;">✓</div>
+              </div>
+              <div class="hint" style="margin:6px 0 0;">细节图 · <span style="color:var(--blue);cursor:pointer">📋 复制</span> · <span style="color:var(--blue);cursor:pointer">原图</span></div>
+            </div>
+            <div style="width:148px;">
+              <div style="width:148px;height:148px;border-radius:10px;background:linear-gradient(135deg,#FEF3C7,#FCD34D);display:flex;align-items:center;justify-content:center;font-size:34px;position:relative;overflow:hidden;">
+                📷
+                <div style="position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:5px;background:#fff;border:1.5px solid var(--line);"></div>
+              </div>
+              <div class="hint" style="margin:6px 0 0;">包装图 · <span style="color:var(--blue);cursor:pointer">📋 复制</span> · <span style="color:var(--blue);cursor:pointer">原图</span></div>
+            </div>
+          </div>
+
+          <div class="hint" style="margin:0 0 8px;"><b style="color:var(--dark)">25212-03980</b> · 发电机皮带 / Generator belt · 2 张 <span class="badge b-gray">本地缓存</span></div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;">
+            <div style="width:148px;">
+              <div style="width:148px;height:148px;border-radius:10px;background:linear-gradient(135deg,#EDE9FE,#C4B5FD);display:flex;align-items:center;justify-content:center;font-size:34px;">📷</div>
+              <div class="hint" style="margin:6px 0 0;">主图 · 2800×1900 · 1.1MB · <span style="color:var(--blue);cursor:pointer">查看原图</span></div>
+            </div>
+            <div style="width:148px;">
+              <div style="width:148px;height:148px;border-radius:10px;background:linear-gradient(135deg,#FCE7F3,#F9A8D4);display:flex;align-items:center;justify-content:center;font-size:34px;">📷</div>
+              <div class="hint" style="margin:6px 0 0;">细节图 · 2200×1500 · 0.8MB · <span style="color:var(--blue);cursor:pointer">查看原图</span></div>
+            </div>
+          </div>
+
+          <div class="hint" style="margin-top:14px;">水印为<b style="color:var(--dark)">非破坏性</b>：只在预览/复制/导出的副本上实时合成，素材库原图永不修改 · "📋 复制"把带水印图片写入剪贴板，直接粘贴进 Facebook 发帖框/聊天软件（系统剪贴板一次一张，多图发帖建议逐张复制粘贴，或批量下载 zip 后上传）· "复制英文文案"一键复制<b style="color:var(--dark)">全英文</b>发帖文案（例：25100-03011 Water pump · SAR 30.25 · MOQ 20 pcs · WhatsApp +86 13522862025）· 导出尺寸预设：FB 方图 1080×1080 / 横图 1200×630 · zip 命名 {OE号}_{序号}.jpg</div>
+        </div>
+        <div class="foot-note">汽配外贸 ERP 页面原型</div>
+      </section>
+
+      <!-- ============ 水印模板管理弹窗 ============ -->
+      <div id="wmModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);align-items:center;justify-content:center;z-index:50;">
+        <div style="width:620px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(15,23,42,.25);padding:20px;">
+          <div style="display:flex;align-items:center;margin-bottom:12px;">
+            <h3 style="margin:0;font-size:15px;">水印模板管理</h3>
+            <button class="btn sm" style="margin-left:auto;" onclick="document.getElementById('wmModal').style.display='none'">✕ 关闭</button>
+          </div>
+          <table class="table">
+            <thead><tr><th>模板名称</th><th>水印内容</th><th>位置</th><th>透明度</th><th>范围</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>Facebook 通用</td><td>Logo + "Hanpei Auto Parts · WhatsApp +86 …"</td><td>平铺斜排</td><td>88%</td><td><span class="badge b-blue">公司模板</span></td><td><span style="color:var(--blue);cursor:pointer">编辑</span> · <span style="color:var(--red);cursor:pointer">删除</span></td></tr>
+              <tr><td>仅 Logo</td><td>Logo 图片</td><td>右下角</td><td>70%</td><td><span class="badge b-blue">公司模板</span></td><td><span style="color:var(--blue);cursor:pointer">编辑</span> · <span style="color:var(--red);cursor:pointer">删除</span></td></tr>
+              <tr><td>我的 WhatsApp 模板</td><td>文字 + WhatsApp 号</td><td>底部横条</td><td>80%</td><td><span class="badge b-gray">个人模板</span></td><td><span style="color:var(--blue);cursor:pointer">编辑</span> · <span style="color:var(--red);cursor:pointer">删除</span></td></tr>
+            </tbody>
+          </table>
+          <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;">
+            <button class="btn primary">＋ 新建模板</button>
+            <div class="hint" style="margin:0;flex:1;min-width:220px;">模板属性：名称、水印文字 / LOGO 图片、位置（九宫格 / 平铺斜排 / 底部横条）、透明度、字号、颜色；公司模板仅管理员可改，个人模板自建自管；改模板不影响已导出的图片</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 通用占位 ============ -->
+      <section class="screen" id="screen-stub">
+        <div class="card">
+          <div class="stub-wrap">
+            <div class="big">🚧</div>
+            <h2 id="stubTitle">模块规划中</h2>
+            <p id="stubDesc">该模块的功能规划详见《ERP系统规划方案.md》。</p>
+            <button class="btn primary" onclick="go('dashboard')">返回工作台</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const screens = document.querySelectorAll('.screen');
+  const navItems = document.querySelectorAll('.nav-item');
+
+  function setCrumb(text){
+    document.getElementById('crumbNow').textContent = text;
+  }
+
+  function go(name, crumb){
+    screens.forEach(s => s.classList.remove('active'));
+    const el = document.getElementById('screen-' + name);
+    if (el) el.classList.add('active');
+    navItems.forEach(n => n.classList.remove('active'));
+    const nav = document.querySelector('.nav-item[data-screen="' + name + '"]');
+    if (nav) nav.classList.add('active');
+    setCrumb(crumb || (nav ? nav.textContent.replace('原型外','').replace('二期','').replace('三期','').trim() : ''));
+    window.scrollTo(0, 0);
+  }
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const screen = item.getAttribute('data-screen');
+      if (screen) {
+        go(screen);
+      } else {
+        const title = item.getAttribute('data-stub');
+        const ref = item.getAttribute('data-ref') || '';
+        document.getElementById('stubTitle').textContent = title;
+        document.getElementById('stubDesc').innerHTML =
+          '该模块在本次原型中未展开，完整功能规划见《ERP系统规划方案.md》' + (ref ? ' <b>' + ref + '</b>' : '') + '。点击左侧带 ✦ 的核心页面可查看 MVP 主动线。';
+        go('stub', title);
+      }
+    });
+  });
+</script>
+</body>
+</html>

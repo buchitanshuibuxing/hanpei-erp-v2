@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.py[cod]
+.venv/
+venv/
+backend/data/
+data/secret.key
+*.db
+*.db-shm
+*.db-wal
+
+# Node / 构建与打包产物
+node_modules/
+frontend/dist/
+desktop/release/
+desktop/node_modules/
+
+# 生成样张与日志
+output/*.pdf
+output/*.xlsx
+output/*.png
+output/*.jpg
+output/*.jpeg
+output/*.txt
+output/repair_preview/
+output/walkthrough/
+*.log
+
+# 本机环境留档与工具缓存（不是源码）
+.venv.broken-*/
+.dsh-office-*/
+*.asar
+
+# 部署运行时
+deploy/data/
+deploy/backups/
+deploy/.env
+.env
+
+# 系统
+.DS_Store
+Thumbs.db

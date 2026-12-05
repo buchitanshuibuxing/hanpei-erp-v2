@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<style>
+  body { width: 380px; margin: 0; font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; background: #F8FAFC; }
+  .hd { background: #2563EB; color: #fff; padding: 12px 14px; font-weight: 700; font-size: 14px; }
+  .bd { padding: 12px 14px; }
+  label { display: block; font-size: 11px; color: #64748B; margin: 8px 0 3px; }
+  input, select, textarea { width: 100%; height: 32px; border: 1px solid #E5EAF2; border-radius: 8px; padding: 0 10px; font-size: 12px; box-sizing: border-box; }
+  textarea { height: 56px; padding: 6px 10px; }
+  button { width: 100%; height: 36px; border: 0; border-radius: 8px; background: #2563EB; color: #fff; font-size: 13px; cursor: pointer; margin-top: 12px; }
+  button.secondary { background: #E5EAF2; color: #334155; }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  .st { font-size: 11px; margin-top: 8px; }
+  .ok { color: #16A34A; } .err { color: #DC2626; }
+  .hint { font-size: 10.5px; color: #94A3B8; margin-top: 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="hd">📇 存入 Hanpei ERP · 客户名录</div>
+
+  <!-- 配置 -->
+  <div id="cfg" class="bd" style="display:none">
+    <label>ERP 地址</label>
+    <input id="erpUrl" placeholder="http://127.0.0.1:8008" />
+    <div class="row">
+      <div><label>账号</label><input id="user" /></div>
+      <div><label>密码</label><input id="pass" type="password" /></div>
+    </div>
+    <button id="login">登录并保存</button>
+    <div id="cfgSt" class="st"></div>
+    <div class="hint">账号密码仅保存在本机浏览器，用于登录 ERP 生成令牌。</div>
+  </div>
+
+  <!-- 采集 -->
+  <div id="cap" class="bd" style="display:none">
+    <div class="row">
+      <div><label>联系人</label><input id="contact_name" /></div>
+      <div><label>公司</label><input id="company" /></div>
+    </div>
+    <div class="row">
+      <div><label>WhatsApp</label><input id="whatsapp" /></div>
+      <div><label>Facebook</label><input id="facebook" /></div>
+    </div>
+    <div class="row">
+      <div>
+        <label>客户类型</label>
+        <select id="customer_type">
+          <option value="WHOLESALE">批发商</option><option value="RETAIL">零售商</option>
+          <option value="REPAIR">维修厂</option><option value="TRADE">贸易商</option>
+          <option value="SHOP">门店</option><option value="UNKNOWN">未知</option>
+        </select>
+      </div>
+      <div><label>国家</label><input id="country" /></div>
+    </div>
+    <label>意向产品</label>
+    <input id="interest_products" />
+    <label>备注（自动带页面标题/链接）</label>
+    <textarea id="note"></textarea>
+    <button id="save">💾 保存到客户名录</button>
+    <button id="reparse" class="secondary">🔄 重新智能解析本页</button>
+    <div id="capSt" class="st"></div>
+    <div class="hint">字段已按页面内容自动填写，确认后保存；也可选中网页文字后右键「存入 Hanpei ERP」。</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

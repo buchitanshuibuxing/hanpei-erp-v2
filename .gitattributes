@@ -1,0 +1,9 @@
+# 统一 LF：deploy/*.sh 被 checkout 成 CRLF 会在 Linux 上报 bad interpreter
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
