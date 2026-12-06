@@ -1,5 +1,5 @@
 # 构建阶段：npm 镜像走国内源，构建产物交给 nginx
-FROM node:20-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /web
 RUN npm config set registry https://registry.npmmirror.com
 COPY frontend/package.json frontend/pnpm-lock.yaml ./
