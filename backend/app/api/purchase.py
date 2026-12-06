@@ -4,6 +4,7 @@ import re
 from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from app.core.uploads import validate_upload
 from sqlalchemy import case, or_
 from sqlalchemy.orm import Session, joinedload
 
@@ -487,6 +488,7 @@ def import_opening(
     user: User = Depends(get_current_user),
 ):
     """期初库存导入：Excel 列支持 编码/OE号 + 数量 + 成本 + 仓库（可选）。重复导入累加。"""
+    validate_upload(file)
     from openpyxl import load_workbook
 
     if not (file.filename or "").lower().endswith((".xlsx", ".xlsm")):

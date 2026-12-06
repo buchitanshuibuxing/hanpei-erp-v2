@@ -2,6 +2,7 @@
 from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Body, Depends, File, HTTPException, UploadFile
+from app.core.uploads import validate_upload
 from fastapi.responses import Response
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
@@ -12,6 +13,7 @@ from app.core.normalize import normalize_oe
 from app.core.numbering import next_no
 from app.database import get_db
 from app.models.customer import BankAccount, Customer
+from app.api.price_rules import resolve_rule
 from app.models.quotation import Quotation, QuotationItem
 from app.models.user import User
 from app.schemas.quotation import (
@@ -94,6 +96,7 @@ def match_inquiry_file(
     _: User = Depends(get_current_user),
 ):
     """客户询价 Excel 自动匹配（OE/数量/品名列自动识别）。"""
+    validate_upload(file)
     rows = match_workbook(db, file.file)
     matched = sum(1 for r in rows if r["match_status"] == "MATCHED")
     substituted = sum(1 for r in rows if r["match_status"] == "SUBSTITUTED")
@@ -245,15 +248,18 @@ def price_memory(
     oe: str = "",
     product_id: int | None = None,
     currency: str = "",
+    qty: float = 0,
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
-    """客户价格记忆：同客户同 OE/产品的最近 5 次报价（新报价自动带出同币种价）。"""
+    """报价取价：客户规则价 > 客户历史价 > 产品标准价（跨币种只展示不套用）。"""
     oe_norm = normalize_oe(oe) if oe else ""
     history = _history_rows(db, customer_id, oe_norm, product_id)
+    rule = resolve_rule(db, customer_id, oe_norm, product_id, qty, currency)
     return {
         "last": _mark_currency(history[0] if history else None, currency),
         "history": history,
+        "rule": rule,
         "currency": currency,
     }
 
@@ -273,12 +279,14 @@ def price_memory_batch(
     for line in lines:
         oe_norm = normalize_oe(line.get("oe") or "")
         pid = line.get("product_id") or 0
-        key = (oe_norm, pid)
+        qty = float(line.get("qty") or 0)
+        key = (oe_norm, pid, qty)  # 数量阶梯会影响命中规则，必须计入缓存键
         if key not in cache:
             history = _history_rows(db, customer_id, oe_norm, pid)
             cache[key] = {
                 "last": _mark_currency(history[0] if history else None, currency),
                 "history": history,
+                "rule": resolve_rule(db, customer_id, oe_norm, pid, qty, currency),
             }
         items.append(cache[key])
     return {"items": items}

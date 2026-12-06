@@ -2,6 +2,7 @@
 import os
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from app.core.uploads import validate_upload
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user
@@ -123,6 +124,8 @@ def upload_images(
     _: User = Depends(get_current_user),
 ):
     """批量上传图片：文件名解析 OE 号自动挂到产品；未匹配进待处理。"""
+    for _up in files:
+        validate_upload(_up)
     matched = []
     unmatched = []
     for f in files:

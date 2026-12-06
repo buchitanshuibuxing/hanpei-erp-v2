@@ -54,8 +54,13 @@ def _money(currency: str, value: float) -> str:
     return f"{currency} {value:,.2f}"
 
 
-def build_quote_pdf(q, items, company: dict, bank=None, doc_title="QUOTATION", doc_subtitle="PROFORMA INVOICE") -> bytes:
-    """q: Quotation ORM；items: QuotationItem 列表；company/bank: 抬头与银行信息字典。"""
+def build_quote_pdf(q, items, company: dict, bank=None, doc_title=None, doc_subtitle=None) -> bytes:
+    """q: Quotation ORM；items: QuotationItem 列表；company/bank: 抬头与银行信息字典。
+
+    未显式传标题时从单证模板配置读取；显式传值（如商业发票 CI）保持调用方口径。
+    """
+    doc_title = doc_title if doc_title is not None else (company.get("doc_quote_title") or "QUOTATION")
+    doc_subtitle = doc_subtitle if doc_subtitle is not None else (company.get("doc_quote_subtitle") or "PROFORMA INVOICE")
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
     c.setTitle(q.quote_no)
@@ -77,10 +82,15 @@ def build_quote_pdf(q, items, company: dict, bank=None, doc_title="QUOTATION", d
         c.setFont("Helvetica", 8.5)
         c.drawRightString(PAGE_W - MARGIN, y - 11, doc_subtitle)
         c.setFont("Helvetica", 8.5)
+        extra = ""
+        if company.get("company_address"):
+            extra += f'   |   {company.get("company_address")}'
+        if company.get("company_website"):
+            extra += f'   |   Web: {company.get("company_website")}'
         c.drawString(
             MARGIN,
             y - 12,
-            f'{company.get("country", "")}   |   Tel: {company.get("tel", "")}   |   Email: {company.get("email", "")}',
+            f'{company.get("country", "")}   |   Tel: {company.get("tel", "")}   |   Email: {company.get("email", "")}{extra}',
         )
         c.setStrokeColor(BLUE)
         c.setLineWidth(2)
@@ -261,7 +271,7 @@ def build_quote_pdf(q, items, company: dict, bank=None, doc_title="QUOTATION", d
             False,
         )
         for term in (q.payment_terms or [])
-    ] or [("100% Before shipment", False)]
+    ] or [(company.get("doc_payment_default") or "100% Before shipment", False)]
     bank_lines = []
     if bank:
         bank_lines = [
@@ -279,10 +289,11 @@ def build_quote_pdf(q, items, company: dict, bank=None, doc_title="QUOTATION", d
     # ---- 页脚 ----
     c.setFillColor(GRAY)
     c.setFont("Helvetica-Oblique", 7.5)
+    valid_until = q.valid_until.strftime("%b %d, %Y") if q.valid_until else "the expiry date"
     note = q.footer_note or (
-        f"This quotation is valid until {q.valid_until.strftime('%b %d, %Y') if q.valid_until else 'the expiry date'}. "
-        "Prices are subject to change after the expiry date."
-    )
+        company.get("doc_footer_note_en")
+        or "This quotation is valid until {valid_until}. Prices are subject to change after the expiry date."
+    ).replace("{valid_until}", valid_until)
     c.drawCentredString(PAGE_W / 2, y, _fit(note, 110))
     c.setFont("Helvetica", 7.5)
     c.drawCentredString(
@@ -471,13 +482,13 @@ def build_quote_pdf_ar(q, items, company, bank) -> bytes:
         f"{t.get('pct', '')}% {t.get('label', '')}".strip()
         for t in (q.payment_terms or [])
         if isinstance(t, dict)
-    ) or "T/T 30% deposit, 70% before shipment"
+    ) or (company.get("doc_terms_default") or "T/T 30% deposit, 70% before shipment")
     ar(W - M, y, f"شروط الدفع: {terms_txt}", 9)
     ar(W - M, y - 16, f"مواعيد التسليم: {q.delivery_days or ''}", 9)
     ar(W - M, y - 32, f"ميناء التحميل: {q.loading_port or ''}", 9)
 
     # 页脚 + 签章
-    ar(W - M, 52, "الأسعار بالريال السعودي ما لم يُذكر خلاف ذلك · الأسعار قابلة للتغيير بعد انتهاء الصلاحية", 7.5, GRAY)
+    ar(W - M, 52, company.get("doc_footer_note_ar") or "الأسعار بالريال السعودي ما لم يُذكر خلاف ذلك · الأسعار قابلة للتغيير بعد انتهاء الصلاحية", 7.5, GRAY)
     from app.services.company import draw_seal
 
     draw_seal(c, company, M + 10, 44, 88)

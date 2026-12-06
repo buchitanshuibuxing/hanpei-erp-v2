@@ -1,5 +1,6 @@
 """获客工具：海关数据导入/转线索、地图采集转线索、渠道归因统计、WhatsApp 链接生成。"""
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from app.core.uploads import validate_upload
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user
@@ -52,6 +53,7 @@ def import_customs(
     user: User = Depends(get_current_user),
 ):
     """海关数据导入：列支持 日期/采购商/国家/供应商/品名/HS编码/金额/来源。"""
+    validate_upload(file)
     from datetime import date as _date
 
     from openpyxl import load_workbook
@@ -197,6 +199,7 @@ def import_ali(
     user: User = Depends(get_current_user),
 ):
     """阿里询盘导出 xlsx 导入 → 线索（渠道=ALIBABA，内容归因）。列支持 买家/国家/邮箱/产品/OE/数量/内容/时间。"""
+    validate_upload(file)
     from datetime import datetime
 
     from openpyxl import load_workbook
@@ -288,6 +291,7 @@ def whatsapp_import(
     _: User = Depends(get_current_user),
 ):
     """WhatsApp 聊天导出文件（.txt）→ 按发送人聚合画像（预览）。"""
+    validate_upload(file)
     from app.services.whatsapp_parse import parse_whatsapp_export
 
     text = file.file.read().decode("utf-8", errors="replace")
@@ -302,6 +306,7 @@ def maps_import(
     _: User = Depends(get_current_user),
 ):
     """google-maps-scraper 结果（CSV/XLSX：name,phone,website,address…）→ 画像行预览。"""
+    validate_upload(file)
     name = (file.filename or "").lower()
     rows = []
     if name.endswith(".csv"):

@@ -17,9 +17,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 
-from app.api import asset, auth, categories, crm, customers, documents, export, finance, growth, guards, inquiry, mail, orders, portal, products, purchase, quotations, reports, search, stocktake, system
+from app.api import asset, auth, categories, crm, customers, documents, export, finance, growth, guards, inquiry, mail, orders, portal, price_rules, products, purchase, quotations, reports, search, stocktake, system
 from app.config import settings
 from app.database import Base, SessionLocal, engine
+from app.core.uploads import MAX_UPLOAD_BYTES
 from app.models.guards import IdempotencyKey
 
 logging.basicConfig(
@@ -68,6 +69,7 @@ async def lifespan(_: FastAPI):
         reconcile_sequences(_seq_db)
         _seq_db.commit()
     from app.core.deps import refresh_role_perms
+    from app.core.lease import release as release_lease, try_acquire
 
     with SessionLocal() as _db:
         refresh_role_perms(_db)
@@ -83,10 +85,18 @@ async def lifespan(_: FastAPI):
     from app.services.reminders import run_reminders
 
     async def _reminder_loop():
+        # 运维：跨进程租约，多实例 / 多 worker 下只有一个进程真正执行催办
         while True:
             try:
-                with SessionLocal() as db:
-                    run_reminders(db)
+                with SessionLocal() as lease_db:
+                    acquired = try_acquire(lease_db, "reminders", 3300)
+                if acquired:
+                    try:
+                        with SessionLocal() as work_db:
+                            run_reminders(work_db)
+                    finally:
+                        with SessionLocal() as done_db:
+                            release_lease(done_db, "reminders")
             except Exception:
                 logger.exception("自动催办执行失败（不影响主服务）")
             await asyncio.sleep(3600)
@@ -98,6 +108,21 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
+
+
+@app.middleware("http")
+async def upload_size_guard(request: Request, call_next):
+    """只读取 Content-Length 请求头做大小预检，绝不读 body（避免破坏幂等中间件）。"""
+    ctype = request.headers.get("content-type", "")
+    if request.method in ("POST", "PUT", "PATCH") and "multipart/form-data" in ctype:
+        try:
+            length = int(request.headers.get("content-length") or 0)
+        except ValueError:
+            length = 0
+        # 留出 multipart 边界与表单字段开销
+        if length > MAX_UPLOAD_BYTES + 64 * 1024:
+            return JSONResponse(status_code=413, content={"detail": "上传文件过大（上限 20 MB）"})
+    return await call_next(request)
 
 
 @app.middleware("http")
@@ -220,6 +245,7 @@ app.include_router(inquiry.router)
 app.include_router(portal.router)
 app.include_router(search.router)
 app.include_router(guards.router)
+app.include_router(price_rules.router)
 
 # ---- 健康检查 / 版本：必须注册在 SPA 通配符之前 ----
 @app.get("/api/health")

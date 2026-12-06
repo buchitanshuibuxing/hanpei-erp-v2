@@ -248,7 +248,10 @@ function addFromProduct(p) {
   searchKw.value = ''
   // 客户价格记忆：同客户同 OE/产品；仅同币种才自动套用，跨币种只展示
   applyPriceMemory(it, form).then((m) => {
-    if (m && m.last && m.last.same_currency && m.last.price) {
+    if (!m) return
+    if (m.rule && m.rule.same_currency && m.rule.price) {
+      toast(`已带出${m.rule.scope}协议价：${m.rule.currency || form.value.currency} ${Number(m.rule.price).toFixed(2)}`)
+    } else if (m.last && m.last.same_currency && m.last.price) {
       toast(`已带出该客户上次报价：${m.last.currency} ${Number(m.last.price).toFixed(2)}`)
     }
   })

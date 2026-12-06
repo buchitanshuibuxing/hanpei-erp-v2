@@ -1,5 +1,6 @@
 """系统管理接口：用户管理、系统参数、操作日志、通知（含飞书）、电子签章。"""
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from app.core.uploads import validate_upload
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
@@ -34,6 +35,11 @@ DEFAULT_SETTINGS = {
     "user_targets": "{}",
     "role_permissions": "{}",
 }
+
+# 单证模板配置项纳入系统参数白名单（默认值定义在 services/company.py，避免两处漂移）
+from app.services.company import DOC_TEMPLATE_DEFAULTS  # noqa: E402
+
+DEFAULT_SETTINGS.update(DOC_TEMPLATE_DEFAULTS)
 
 
 @router.get("/users")
@@ -169,6 +175,7 @@ def upload_seal(
     user: User = Depends(get_current_user),
 ):
     """上传电子签章图片（PNG/JPG，透明底效果最佳），用于报价单/PI/PL 盖章。"""
+    validate_upload(file)
     import os
     import uuid
 
@@ -244,6 +251,7 @@ def set_brand(
     user: User = Depends(get_current_user),
 ):
     """设置系统名称与 Logo（左上角品牌区）。"""
+    validate_upload(file)
     import os
 
     if brand_name:

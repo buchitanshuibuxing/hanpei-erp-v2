@@ -1,5 +1,6 @@
 """询价单识别接口：上传 PDF/图片 → 解析 OE/数量/品名行。"""
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from app.core.uploads import validate_upload
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user
@@ -18,6 +19,7 @@ def recognize(
     _: User = Depends(get_current_user),
 ):
     """识别询价单（PDF 文本解析 / 图片走 OCR 适配层）→ 返回 OE/数量/品名行。"""
+    validate_upload(file)
     raw = file.file.read()
     name = (file.filename or "").lower()
     if name.endswith(".pdf"):

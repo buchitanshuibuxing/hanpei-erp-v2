@@ -91,7 +91,24 @@
           <label>飞书推送 Webhook（机器人地址，配置后关键事件自动推送）</label>
           <input v-model="settings.feishu_webhook_url" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/…" />
         </div>
-        <div class="hint">参数即时生效：提成比例进入提成报表、审批额度进入付款审批流、公司抬头进入报价单/PI/装箱单、飞书 Webhook 用于审批/收款/新订单提醒</div>
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line)">
+          <div style="font-size: 13px; margin-bottom: 10px">单证模板配置（留空＝沿用出厂版式）</div>
+          <div class="form-row">
+            <div class="field"><label>公司地址（单据抬头第二行）</label><input v-model="settings.company_address" /></div>
+            <div class="field"><label>公司网址</label><input v-model="settings.company_website" /></div>
+            <div class="field"><label>报价单标题</label><input v-model="settings.doc_quote_title" /></div>
+            <div class="field"><label>报价单副标题</label><input v-model="settings.doc_quote_subtitle" /></div>
+          </div>
+          <div class="form-row" style="margin-top: 8px">
+            <div class="field"><label>默认付款条款（无分期时）</label><input v-model="settings.doc_payment_default" /></div>
+            <div class="field"><label>阿语报价单默认条款</label><input v-model="settings.doc_terms_default" /></div>
+          </div>
+          <div class="field" style="margin-top: 8px"><label>报价单页脚（可用 {valid_until} 占位有效期）</label><input v-model="settings.doc_footer_note_en" /></div>
+          <div class="field" style="margin-top: 8px"><label>阿语报价单页脚</label><input v-model="settings.doc_footer_note_ar" /></div>
+          <div class="field" style="margin-top: 8px"><label>装箱单页脚</label><input v-model="settings.doc_pl_footer_note" /></div>
+          <div class="hint">修改后点「保存参数」立即生效；商业发票 / 门户 PI 的标题由调用方指定，不受此处影响。</div>
+        </div>
+        <div class="hint">参数即时生效：提成比例进入提成报表、审批额度进入付款审批流、公司抬头与单证文案进入报价单/PI/装箱单、飞书 Webhook 用于审批/收款/新订单提醒</div>
       </div>
     </div>
 
@@ -241,6 +258,53 @@
         </div>
       </div>
     </div>
+
+    <div class="card" style="margin-top: 12px">
+      <h3>💰 客户规则价 <span class="more">报价取价：规则价 &gt; 历史价 &gt; 标准价</span></h3>
+      <div class="form-row">
+        <div class="field"><label>规则名称</label><input v-model="ruleForm.name" placeholder="如：Alnoor 水泵协议价" /></div>
+        <div class="field"><label>客户（留空＝所有客户）</label>
+          <select v-model="ruleForm.customer_id">
+            <option value="">所有客户</option>
+            <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
+          </select>
+        </div>
+        <div class="field"><label>OE 号（留空＝不限）</label><input v-model="ruleForm.oe" placeholder="25100-03011" /></div>
+      </div>
+      <div class="form-row" style="margin-top: 8px">
+        <div class="field"><label>数量下限</label><input v-model.number="ruleForm.min_qty" type="number" /></div>
+        <div class="field"><label>数量上限（0＝不限）</label><input v-model.number="ruleForm.max_qty" type="number" /></div>
+        <div class="field"><label>币种（留空＝不限）</label><input v-model="ruleForm.currency" placeholder="USD / SAR" /></div>
+        <div class="field"><label>协议单价</label><input v-model.number="ruleForm.price" type="number" step="0.01" /></div>
+        <div class="field"><label>优先级</label><input v-model.number="ruleForm.priority" type="number" /></div>
+      </div>
+      <div class="form-row" style="margin-top: 8px">
+        <div class="field"><label>生效日（可选）</label><input v-model="ruleForm.valid_from" type="date" /></div>
+        <div class="field"><label>失效日（可选）</label><input v-model="ruleForm.valid_to" type="date" /></div>
+        <div class="field"><label>备注</label><input v-model="ruleForm.note" /></div>
+        <div class="field" style="display: flex; align-items: flex-end"><button class="btn primary" @click="addPriceRule">＋ 新增规则</button></div>
+      </div>
+      <table class="table" style="margin-top: 12px">
+        <thead><tr><th>名称</th><th>客户</th><th>OE</th><th>数量区间</th><th>币种</th><th class="num">单价</th><th class="num">优先级</th><th>状态</th><th></th></tr></thead>
+        <tbody>
+          <tr v-for="r in priceRules" :key="r.id">
+            <td>{{ r.name }}</td>
+            <td>{{ customerName(r.customer_id) }}</td>
+            <td style="font-family: Consolas, monospace">{{ r.oe_norm || '不限' }}</td>
+            <td>{{ r.min_qty || 0 }} ~ {{ r.max_qty || '不限' }}</td>
+            <td>{{ r.currency || '不限' }}</td>
+            <td class="num">{{ Number(r.price).toFixed(2) }}</td>
+            <td class="num">{{ r.priority }}</td>
+            <td><span class="badge" :class="r.status === 'ACTIVE' ? 'b-blue' : ''">{{ r.status === 'ACTIVE' ? '启用' : '停用' }}</span></td>
+            <td>
+              <span style="cursor: pointer" @click="togglePriceRule(r)">切换</span> ·
+              <span style="cursor: pointer" @click="deletePriceRule(r)">删除</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="hint">客户专属规则优先于全局规则，同层级按优先级倒序；跨币种规则只展示、不自动套用到报价。</div>
+    </div>
   </div>
 </template>
 
@@ -324,6 +388,9 @@ async function uploadSeal(e) {
   }
 }
 const settings = ref({ commission_rate: '0.015', approve_limit: '5000', company_name: '', company_tel: '', company_email: '', feishu_webhook_url: '' })
+const priceRules = ref([])
+const customers = ref([])
+const ruleForm = reactive({ name: '', customer_id: '', oe: '', min_qty: 0, max_qty: 0, currency: '', price: 0, priority: 0, valid_from: '', valid_to: '', note: '' })
 const userVisible = ref(false)
 const uForm = reactive({ username: '', name: '', role: '业务员', password: '' })
 
@@ -336,6 +403,8 @@ async function load() {
     notes.value = nt
     mailCfg.value = mc
     loadSeal()
+    loadPriceRules()
+    api.listCustomers().then((r) => (customers.value = r || [])).catch(() => {})
     api.sysBackups().then((r) => (backups.value = r)).catch(() => {})
     // 品牌与权限回填
     try {
@@ -443,6 +512,30 @@ async function saveSettings() {
   } catch (e) {
     toast(e.message)
   }
+}
+function customerName(id) {
+  if (!id) return '所有客户'
+  const c = customers.value.find((x) => x.id === id)
+  return c ? c.name : `#${id}`
+}
+async function loadPriceRules() {
+  try { priceRules.value = await api.listPriceRules() } catch { /* 静默 */ }
+}
+async function addPriceRule() {
+  if (!ruleForm.name || !ruleForm.price) { toast('请填写规则名称与协议单价'); return }
+  try {
+    await api.createPriceRule({ ...ruleForm })
+    Object.assign(ruleForm, { name: '', oe: '', price: 0, priority: 0, note: '' })
+    await loadPriceRules()
+    toast('客户规则价已新增')
+  } catch (e) { toast(e.message) }
+}
+async function togglePriceRule(r) {
+  try { await api.togglePriceRule(r.id); await loadPriceRules() } catch (e) { toast(e.message) }
+}
+async function deletePriceRule(r) {
+  if (!(await confirmBox(`删除规则「${r.name}」？`))) return
+  try { await api.deletePriceRule(r.id); await loadPriceRules() } catch (e) { toast(e.message) }
 }
 onMounted(load)
 </script>

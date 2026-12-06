@@ -4,6 +4,7 @@ from datetime import date, datetime
 from types import SimpleNamespace
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from app.core.uploads import validate_upload
 from fastapi.responses import Response
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
@@ -412,6 +413,7 @@ def import_opening_orders(
     user: User = Depends(get_current_user),
 ):
     """未结订单期初导入：列支持 订单号/客户/金额/币种/已收/交期/状态/业务员。"""
+    validate_upload(file)
     from datetime import date as _date
 
     from openpyxl import load_workbook
@@ -1058,6 +1060,7 @@ def pl_parse(
     _: User = Depends(get_current_user),
 ):
     """国内装箱单解析预览（不落库）：返回行内容 + 产品库匹配结果 + 整票箱规，供确认后再导入。"""
+    validate_upload(file)
     s = db.get(Shipment, shipment_id)
     if not s:
         raise HTTPException(status_code=404, detail="批次不存在")
@@ -1083,6 +1086,7 @@ def pl_import(
     _: User = Depends(get_current_user),
 ):
     """导入国内装箱单 Excel → 自动匹配产品库英文名 → 生成客户版装箱单 PDF。"""
+    validate_upload(file)
     s = (
         db.query(Shipment)
         .options(joinedload(Shipment.order), joinedload(Shipment.items))

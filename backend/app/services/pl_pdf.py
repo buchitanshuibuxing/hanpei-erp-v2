@@ -269,7 +269,7 @@ def build_pl_pdf(data: dict, company: dict) -> bytes:
     y -= 30
     c.setFillColor(GRAY)
     c.setFont("Helvetica-Oblique", 7.5)
-    note = data.get("footer_note") or "This packing list is generated from shipment data. Please report any discrepancy within 7 days after receipt."
+    note = data.get("footer_note") or company.get("doc_pl_footer_note") or "This packing list is generated from shipment data. Please report any discrepancy within 7 days after receipt."
     c.drawCentredString(PAGE_W / 2, y, _fit(note, 110))
     c.setFont("Helvetica", 7.5)
     c.drawCentredString(

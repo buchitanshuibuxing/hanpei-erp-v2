@@ -3,7 +3,7 @@
 面向**汽车配件外贸公司**的一体化管理系统：**进销存完整闭环 + 外贸增强 + 获客采集 + 素材/价格记忆**。
 以 OE 号为核心（无车型件概念），覆盖 询价 → 报价 → 订单 → 采购/库存 → 出运/单证 → 收款/利润 → 售后 全业务链，并内置客户门户、阿语报价单、角色数据隔离等外贸特色能力。
 
-> 当前版本：**v2.1.0（2026-12-06）**（`scripts/run_all.py --all` 一键回归 33 套；**界面、原型设计语言与全部业务功能未改动**，改动只作用于业务正确性 / 性能 / 工程治理）· 详细规划见 [ERP系统规划方案.md](ERP系统规划方案.md) · 变更见 [CHANGELOG.md](CHANGELOG.md) 与第 8、9 节
+> 当前版本：**v2.2.0（2026-12-06）**（`scripts/run_all.py --all` 一键回归 36 套；**界面、原型设计语言与全部业务功能未改动**）· 详细规划见 [ERP系统规划方案.md](ERP系统规划方案.md) · 变更见 [CHANGELOG.md](CHANGELOG.md) 与第 8–10 节
 
 ---
 
@@ -43,7 +43,7 @@
 | 数据库 | SQLite（开发零配置）/ PostgreSQL（生产 Docker） |
 | 前端 | Vue 3 + Vite + vue-router + **纯 CSS（无组件库，完全还原原型设计语言）** |
 | 文档/PDF | reportlab（QT/PI/PL/阿语 RTL）、openpyxl（导入导出）、arabic-reshaper + python-bidi（阿语字形）、pypdf（PDF 询价解析） |
-| 迁移 | **Alembic**（`da3f582f6e48` 初始 + `b3feec4bff84` P2 增量 + `1690c0a99921` P0 登录保护，共 43 张业务表；生产 PostgreSQL 不再靠手工 ALTER） |
+| 迁移 | **Alembic**（`da3f582f6e48` 初始 + `b3feec4bff84` P2 + `1690c0a99921` P0 + `b8b9d0e5490d` 客户规则价，共 44 张业务表；生产 PostgreSQL 不再靠手工 ALTER） |
 | 工程 | `backend/constraints.txt` 精确锁 37 个包 · GitHub Actions CI（Python 3.12/3.13）· ruff · 结构化访问日志 |
 | 桌面端 | Electron（Windows NSIS 安装包已出） |
 | 测试/走查 | Python stdlib urllib 端到端测试 + puppeteer-core（真人浏览器走查） |
@@ -93,13 +93,13 @@ sudo HTTP_PORT=8081 COMPOSE_PROJECT_NAME=hanpei-newerp bash install.sh
 
 ```bash
 python scripts/run_all.py             # 核心套件
-python scripts/run_all.py --all       # 全部 33 套
+python scripts/run_all.py --all       # 全部 36 套
 python scripts/run_all.py --port 8019 # 换端口避免冲突
 ```
 
 `run_all.py` 会创建临时 SQLite 库 → 写入种子数据 → 调用 `fixtures.py` 用业务 API 补齐前置数据（供应商 / 采购单 / 12 条订单 / 门户账号）→ 自动起停 uvicorn → 逐套执行并汇总 PASS/FAIL，失败时打印完整 stdout/stderr。**测试不再依赖任何预置 db 快照**，服务地址通过 `ERP_BASE_URL` 注入。
 
-### 单套执行（`scripts/`，33 套，幂等可重跑）
+### 单套执行（`scripts/`，36 套，幂等可重跑）
 
 ```bash
 # 单套（服务需已启动）
@@ -169,7 +169,7 @@ output/           样张输出（报价单/装箱单/走查截图）
 | 真实密钥实测 | 邮箱 SMTP/IMAP、飞书 Webhook、Google Maps、OCR 等均已实现并留配置位，需真实密钥实测 |
 | 素材库 API 联调 | 交底文档已交付，待素材库侧开发完成后对接（ERP 侧 P0 功能已就绪） |
 | macOS 桌面构建 | Electron 壳需在 Mac 上构建签名（Windows 包已出） |
-| Linux 生产部署 | ✅ 已在 PVE `10.10.20.150:8081` 实测通过：3 容器健康、随机密码登录、PostgreSQL 43 张业务表 + `alembic_version`（head `1690c0a99921`）、中文 422；与同机 v1.0.4 的 80/8008 实例并存互不干扰 |
+| Linux 生产部署 | ✅ 已在 PVE `10.10.20.150:8081` 实测通过：3 容器健康、随机密码登录与业务冒烟、PostgreSQL 44 张业务表 + `alembic_version`（head `b8b9d0e5490d`）、中文 422；`backup.sh → restore.sh` 恢复演练通过；与同机 v1.0.4 的 80/8008 实例并存互不干扰 |
 | 中文文本维护纪律 | 中文文件仅允许编辑工具修改（曾发生 PowerShell 批量替换损坏事故，见 UI 规范 D.4） |
 | 历史 lint 风格债 | `pyproject.toml` 的 per-file-ignores 显式列出上一代代码的 E741/E702/F841/F541 等风格问题；真实缺陷规则（E4/E7/E9/F821）一律不放宽，本轮已修 2 处 F821 |
 | 前端残留依赖 | `frontend/package.json` 仍声明 `element-plus`，但源码为纯 CSS、实际未使用；后续连同 lock 一并清理 |
@@ -244,7 +244,7 @@ output/           样张输出（报价单/装箱单/走查截图）
 python scripts/run_all.py --all     # 一键回归（自动起停服务 + 夹具）
 python -m ruff check backend/app scripts
 python -m compileall -q backend/app scripts
-cd backend && python -m alembic upgrade head   # 空库应得 43 张业务表，head `1690c0a99921`
+cd backend && python -m alembic upgrade head   # 空库应得 44 张业务表，head `b8b9d0e5490d`
 cd frontend && npm run build
 bash deploy/restore.sh <备份>   # 恢复前请先在测试实例演练
 ```
@@ -261,9 +261,24 @@ bash deploy/restore.sh <备份>   # 恢复前请先在测试实例演练
 | 工程治理 | `LICENSE`（Apache-2.0）、`SECURITY.md`、`CHANGELOG.md`、`.github/dependabot.yml`；CI 增加增量迁移断言、ruff 锁版本、回归改全量套件 |
 | 运维闭环 | `deploy/restore.sh`（危险确认 + 自动回滚备份）、`deploy/upgrade.sh`（备份 → 包校验 → 保留 `.env` → 重建迁移），消除 `install.sh` 里升级提示的死链；Nginx 显式反代 `/docs` `/openapi.json` `/redoc`（此前被 SPA 兜底返回前端页面） |
 
-**验收**：`run_all.py --all` **33/33**；ruff / compileall 全绿；Alembic 空库 43 张业务表、增量路径老用户补列默认值正确；新增 `scripts/test_price_memory_guards.py`（101 张报价 / 跨币种 / 批量 / 归一化 / 5 条上限）与 `scripts/test_oe_bulk.py`（5000 行 < 5s 闸门）。
+**验收**：`run_all.py --all` 当时 **33/33**；ruff / compileall 全绿；Alembic 空库 43 张业务表、增量路径老用户补列默认值正确；新增 `scripts/test_price_memory_guards.py`（101 张报价 / 跨币种 / 批量 / 归一化 / 5 条上限）与 `scripts/test_oe_bulk.py`（5000 行 < 5s 闸门）。
 
 **明确不做**：多 worker（实测低并发退化 2–4 倍、催办重复、权限进程内缓存不一致）、车型适配、多租户 / 微服务 / 工作流引擎 / 完整 i18n / 消息队列。
+
+## 10. v2.2.0（2026-12-06）：客户规则价 / 单证模板 / 运维与一键安装
+
+**本轮范围按用户确认：只完善客户规则价与单证模板配置化，加上运维与一键安装；车型适配明确不做。**
+界面仍沿用既有版式与卡片样式（系统管理页新增规则价配置卡片与模板字段，报价页取价提示沿用原位置）。
+
+| 类别 | 内容 |
+|---|---|
+| 客户规则价 | 新增 `price_rules` 表（迁移 `b8b9d0e5490d`）；按客户专属 / OE / 数量阶梯 / 币种 / 有效期 / 优先级匹配；报价取价 **规则价 > 客户历史价 > 产品标准价**，跨币种只展示不套用；`/api/price-rules` CRUD + resolve，纳入权限矩阵 |
+| 单证模板 | 公司抬头补充地址/网址、报价单标题与副标题、默认付款条款、英文/阿语页脚、阿语默认条款、装箱单页脚全部进入系统参数；**默认配置下 PDF 输出与旧版逐字一致**，商业发票 / 门户 PI 的显式标题不受影响 |
+| 运维 | `scripts/purge_old_data.py`（默认 dry-run，`--apply` 才删 4 类高频表）；催办循环加 **settings 表跨进程租约**（不新增表、不引入消息队列，多实例只跑一份）；15 个上传接口统一大小上限 20 MB + 扩展名白名单，单端口直跑也有保护 |
+| 一键安装 | `install.sh` 增加环境预检（Compose 版本 / 磁盘 / 端口占用提示）与**业务冒烟**（登录 + 产品 + 规则价 + 系统参数）；修复 `backup.sh` 在 `COMPOSE_PROJECT_NAME` 隔离实例下连不到 db 的缺陷；`backup.sh / restore.sh / upgrade.sh` 项目名统一 |
+| 回归 | `test_price_rules.py`、`test_doc_template.py`、`test_ops_guards.py`；`run_all.py --all` **36/36**；CI 断言 44 表 + head `b8b9d0e5490d` |
+
+**仍不做**：车型适配 / 全量车型库（批发商只需 OE + 品牌）、HS 编码与报关要素、OE 替代件链、搜索 FTS、多 worker、多租户 / 微服务 / 工作流 / 完整 i18n / 消息队列。
 
 ---
 *规划、数据结构、实现、测试四者一致 —— v2.1（2026-11-23）：进销存闭环补全（盘点单/采购退货单）+ 客户价格记忆；v2.1.0（2026-12-06）：客户历史价修正、OE 批量匹配与报表 SQL 化、工程治理收口。*

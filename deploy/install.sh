@@ -34,6 +34,19 @@ fi
 if [ -f /etc/os-release ]; then . /etc/os-release; OS=$ID; else OS=unknown; fi
 echo "[1/6] 检测系统：$OS $(uname -m)"
 
+# 1b. 环境预检：只提示不阻断（幂等重跑时端口被本实例占用属正常）
+if command -v docker >/dev/null 2>&1; then
+  COMPOSE_VER=$(docker compose version 2>/dev/null || true)
+  echo "      预检：${COMPOSE_VER:-compose 版本未知}"
+fi
+AVAIL_KB=$(df -Pk . 2>/dev/null | awk 'NR==2{print $4}' || true)
+if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 2097152 ] 2>/dev/null; then
+  echo "  ⚠ 磁盘可用空间不足 2GB（${AVAIL_KB}KB），构建镜像可能失败"
+fi
+if command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | grep -q ":${DESIRED_PORT} "; then
+  echo "  ⚠ 端口 ${DESIRED_PORT} 已被占用（若为本实例旧容器，compose up 会平滑替换）"
+fi
+
 # 2. 安装 Docker（已装则跳过；使用国内源）
 if ! command -v docker >/dev/null 2>&1; then
   echo "[2/6] 未检测到 Docker，开始安装（阿里云镜像源）..."
@@ -101,6 +114,29 @@ if [ "$ready" -ne 1 ]; then
   exit 1
 fi
 echo "  服务已就绪（health 200）"
+
+# 5b. 业务冒烟：确认登录与关键业务接口可用，而不只是进程活着
+SMOKE_USER=$(sed -n 's/^BOOTSTRAP_ADMIN=//p' .env | head -1)
+SMOKE_PASS=$(sed -n 's/^BOOTSTRAP_PASSWORD=//p' .env | head -1)
+LOGIN_JSON=$(curl -sS --max-time 8 -X POST "http://127.0.0.1:${PORT}/api/auth/login" \
+  -H 'Content-Type: application/json' \
+  -d "{\"username\":\"${SMOKE_USER:-admin}\",\"password\":\"$SMOKE_PASS\"}" || true)
+SMOKE_TOKEN=$(printf '%s' "$LOGIN_JSON" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("access_token",""))' 2>/dev/null || true)
+if [ -z "$SMOKE_TOKEN" ]; then
+  echo "  业务冒烟失败：管理员登录未返回 token"
+  compose logs --tail=40 backend || true
+  exit 1
+fi
+for P in /api/products /api/price-rules /api/system/settings; do
+  CODE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 \
+    -H "Authorization: Bearer $SMOKE_TOKEN" "http://127.0.0.1:${PORT}${P}" || true)
+  if [ "$CODE" != "200" ]; then
+    echo "  业务冒烟失败：${P} -> ${CODE}"
+    compose logs --tail=40 backend || true
+    exit 1
+  fi
+done
+echo "  业务冒烟通过（登录 / 产品 / 规则价 / 系统参数）"
 
 # 6. 完成提示
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')

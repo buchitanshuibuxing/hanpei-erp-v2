@@ -49,10 +49,10 @@ jobs:
           from app.database import engine
           i = inspect(engine)
           tables = [t for t in i.get_table_names() if t != 'alembic_version']
-          assert len(tables) == 43, f'business tables={len(tables)}'
-          assert {'sequences', 'idempotency_keys', 'portal_confirmations'} <= set(tables)
+          assert len(tables) == 44, f'business tables={len(tables)}'
+          assert {'sequences', 'idempotency_keys', 'portal_confirmations', 'price_rules'} <= set(tables)
           head = engine.connect().execute(text('select version_num from alembic_version')).scalar()
-          assert head == '1690c0a99921', head
+          assert head == 'b8b9d0e5490d', head
           assert 'failed_count' in [c['name'] for c in i.get_columns('users')]
           print(f'migration OK: {len(tables)} business tables, head={head}')
           "
@@ -80,7 +80,7 @@ jobs:
           cols = [c['name'] for c in i.get_columns('users')]
           assert {'failed_count', 'locked_until'} <= set(cols), cols
           head = engine.connect().execute(text('select version_num from alembic_version')).scalar()
-          assert head == '1690c0a99921', head
+          assert head == 'b8b9d0e5490d', head
           c = sqlite3.connect('../data/ci_upgrade.db')
           row = c.execute('select username, failed_count, locked_until from users').fetchone()
           assert row == ('olduser', 0, None), row

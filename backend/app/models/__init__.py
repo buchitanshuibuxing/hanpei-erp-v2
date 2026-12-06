@@ -10,6 +10,7 @@ from app.models.customer import BankAccount, Customer
 from app.models.finance import Bill, Claim, Rebate, Setting
 from app.models.growth import CustomsRecord
 from app.models.guards import IdempotencyKey, PortalConfirmation, Sequence
+from app.models.price_rule import PriceRule
 from app.models.mail import MailMessage
 from app.models.order import (
     OrderStatusLog,
@@ -56,6 +57,7 @@ __all__ = [
     "Payment",
     "PortalAccount",
     "PortalConfirmation",
+    "PriceRule",
     "Product",
     "ProductImage",
     "ProductOENumber",

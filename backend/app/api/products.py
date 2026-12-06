@@ -1,5 +1,6 @@
 """产品中心接口：搜索（OE/编码/名称模糊）、CRUD、Excel 导入。"""
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from app.core.uploads import validate_upload
 from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session, joinedload
 
@@ -223,6 +224,7 @@ def import_excel(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
+    validate_upload(file)
     if not (file.filename or "").lower().endswith((".xlsx", ".xlsm")):
         raise HTTPException(status_code=400, detail="仅支持 .xlsx 文件")
     result = import_products(db, file.file)

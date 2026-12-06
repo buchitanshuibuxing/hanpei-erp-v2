@@ -117,6 +117,7 @@ _ROUTE_MODULE = {
     "/api/orders": "order",
     "/api/portal": "portal",
     "/api/portal-confirmations": "order",
+    "/api/price-rules": "product",
     "/api/products": "product",
     "/api/purchase-orders": "purchase",
     "/api/purchase-returns": "purchase",

@@ -6,9 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 BACKUP_DIR=${BACKUP_DIR:-./backups}
-PROJECT=${COMPOSE_PROJECT_NAME:-}
-COMPOSE=(docker compose)
-[ -n "$PROJECT" ] && COMPOSE=(docker compose -p "$PROJECT")
+PROJECT=${COMPOSE_PROJECT_NAME:-$(basename "$(cd .. && pwd)")}
+COMPOSE=(docker compose -p "$PROJECT")
 
 DB_FILE=${1:-}
 DATA_FILE=""
