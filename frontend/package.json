@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "axios": "^1.7",
+    "axios": "^1.22",
     "element-plus": "^2.9",
     "vue": "^3.5",
     "vue-router": "^4.5"
