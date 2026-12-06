@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 # 国内镜像：实测 Debian 官方源装 fonts-noto-cjk 需 285s，清华 trixie 源可大幅缩短。
 # deb822 格式（Debian 12+）路径为 /etc/apt/sources.list.d/debian.sources。
 RUN sed -i \
