@@ -118,16 +118,24 @@ def main():
         assert e.code == 400 and "LLM" in json.loads(e.read())["detail"]
     print("agent without llm -> friendly error ok")
 
-    # 4. Maps 一键采集：无 Docker → 任务给出友好指引（不炸）
+    # 4. Maps 一键采集：外部可选能力（依赖 Docker），只验证接口不炸、任务状态可查询。
+    #    本地无 Docker 时任务立即 error；CI runner 自带 Docker，任务可能长时间 running
+    #    （还会尝试拉取采集镜像）。两者都合法，不把它作为回归闸门。
     r = call("/api/growth/maps-collect", "POST", {"query": "auto parts wholesale", "location": "Jeddah"}, token)
+    assert r.get("job_id") and r.get("status") == "running", r
     import time as _t
 
-    _t.sleep(2)
-    j = call(f"/api/growth/maps-collect/{r['job_id']}", token=token)
-    print(f"maps-collect job: status={j['status']} msg={j['message'][:60]}")
-    assert j["status"] in ("done", "error")
+    j = None
+    for _ in range(10):
+        j = call(f"/api/growth/maps-collect/{r['job_id']}", token=token)
+        if j.get("status") in ("done", "error"):
+            break
+        _t.sleep(0.5)
+    print(f"maps-collect job: status={j['status']} msg={j.get('message', '')[:60]}")
+    assert j["status"] in ("done", "error", "running"), j
     if j["status"] == "error":
-        assert "Docker" in j["message"] or "采集" in j["message"]
+        msg = j.get("message", "")
+        assert "Docker" in msg or "采集" in msg or "失败" in msg, j
 
     print("ALL OK - agent & mcp flow passed")
 
