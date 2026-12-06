@@ -3,7 +3,7 @@
 面向**汽车配件外贸公司**的一体化管理系统：**进销存完整闭环 + 外贸增强 + 获客采集 + 素材/价格记忆**。
 以 OE 号为核心（无车型件概念），覆盖 询价 → 报价 → 订单 → 采购/库存 → 出运/单证 → 收款/利润 → 售后 全业务链，并内置客户门户、阿语报价单、角色数据隔离等外贸特色能力。
 
-> 当前版本：**v2.1 + 工程加固（2026-12-05）**（`scripts/run_all.py` 一键回归 30 套、含 P2 边界；**界面、原型设计语言与全部业务功能未改动**，加固只作用于可运行性 / 依赖 / 迁移 / 日志 / 安全）· 详细规划见 [ERP系统规划方案.md](ERP系统规划方案.md) · 加固清单见第 8 节
+> 当前版本：**v2.1 + 工程加固（2026-12-05）**（`scripts/run_all.py` 一键回归 31 套、含 P0 / P2 边界；**界面、原型设计语言与全部业务功能未改动**，加固只作用于可运行性 / 依赖 / 迁移 / 日志 / 安全）· 详细规划见 [ERP系统规划方案.md](ERP系统规划方案.md) · 加固清单见第 8 节
 
 ---
 
@@ -43,7 +43,7 @@
 | 数据库 | SQLite（开发零配置）/ PostgreSQL（生产 Docker） |
 | 前端 | Vue 3 + Vite + vue-router + **纯 CSS（无组件库，完全还原原型设计语言）** |
 | 文档/PDF | reportlab（QT/PI/PL/阿语 RTL）、openpyxl（导入导出）、arabic-reshaper + python-bidi（阿语字形）、pypdf（PDF 询价解析） |
-| 迁移 | **Alembic**（`da3f582f6e48` 初始 + `b3feec4bff84` P2 增量，共 43 张业务表；生产 PostgreSQL 不再靠手工 ALTER） |
+| 迁移 | **Alembic**（`da3f582f6e48` 初始 + `b3feec4bff84` P2 增量 + `1690c0a99921` P0 登录保护，共 43 张业务表；生产 PostgreSQL 不再靠手工 ALTER） |
 | 工程 | `backend/constraints.txt` 精确锁 37 个包 · GitHub Actions CI（Python 3.12/3.13）· ruff · 结构化访问日志 |
 | 桌面端 | Electron（Windows NSIS 安装包已出） |
 | 测试/走查 | Python stdlib urllib 端到端测试 + puppeteer-core（真人浏览器走查） |
@@ -93,13 +93,13 @@ sudo HTTP_PORT=8081 COMPOSE_PROJECT_NAME=hanpei-newerp bash install.sh
 
 ```bash
 python scripts/run_all.py             # 核心套件
-python scripts/run_all.py --all       # 全部 30 套
+python scripts/run_all.py --all       # 全部 31 套
 python scripts/run_all.py --port 8019 # 换端口避免冲突
 ```
 
 `run_all.py` 会创建临时 SQLite 库 → 写入种子数据 → 调用 `fixtures.py` 用业务 API 补齐前置数据（供应商 / 采购单 / 12 条订单 / 门户账号）→ 自动起停 uvicorn → 逐套执行并汇总 PASS/FAIL，失败时打印完整 stdout/stderr。**测试不再依赖任何预置 db 快照**，服务地址通过 `ERP_BASE_URL` 注入。
 
-### 单套执行（`scripts/`，30 套，幂等可重跑）
+### 单套执行（`scripts/`，31 套，幂等可重跑）
 
 ```bash
 # 单套（服务需已启动）
@@ -169,7 +169,7 @@ output/           样张输出（报价单/装箱单/走查截图）
 | 真实密钥实测 | 邮箱 SMTP/IMAP、飞书 Webhook、Google Maps、OCR 等均已实现并留配置位，需真实密钥实测 |
 | 素材库 API 联调 | 交底文档已交付，待素材库侧开发完成后对接（ERP 侧 P0 功能已就绪） |
 | macOS 桌面构建 | Electron 壳需在 Mac 上构建签名（Windows 包已出） |
-| Linux 生产部署 | ✅ 已在 PVE `10.10.20.150:8081` 实测通过：3 容器健康、随机密码登录、PostgreSQL 43 张业务表 + `alembic_version`（head `b3feec4bff84`）、中文 422；与同机 v1.0.4 的 80/8008 实例并存互不干扰 |
+| Linux 生产部署 | ✅ 已在 PVE `10.10.20.150:8081` 实测通过：3 容器健康、随机密码登录、PostgreSQL 43 张业务表 + `alembic_version`（head `1690c0a99921`）、中文 422；与同机 v1.0.4 的 80/8008 实例并存互不干扰 |
 | 中文文本维护纪律 | 中文文件仅允许编辑工具修改（曾发生 PowerShell 批量替换损坏事故，见 UI 规范 D.4） |
 | 历史 lint 风格债 | `pyproject.toml` 的 per-file-ignores 显式列出上一代代码的 E741/E702/F841/F541 等风格问题；真实缺陷规则（E4/E7/E9/F821）一律不放宽，本轮已修 2 处 F821 |
 | 前端残留依赖 | `frontend/package.json` 仍声明 `element-plus`，但源码为纯 CSS、实际未使用；后续连同 lock 一并清理 |
@@ -190,6 +190,33 @@ output/           样张输出（报价单/装箱单/走查截图）
 | 仓库卫生 | 补 `.gitignore`（`*.db`、`data/secret.key`、`desktop/release/`、`output/` 生成物）；上层仓库也已忽略 `new-erp/`，避免 `git add .` 把上一代目录（含 db / exe / node_modules）整包提交 |
 | 真实缺陷 | 修复 `portal.py` 客户版 PL 缺 `company_info` 导入（原本必 500）、mini SMTP 夹具的 `msg` 未初始化；对照我方口径修掉「测试依赖预置数据」问题 |
 
+### P0 加固（2026-12-06）：权限真正生效 + 并发热点
+
+迁移 `1690c0a99921`（`users` 加 `failed_count` / `locked_until`），业务表仍 43 张；**前端 UI 仍未改动**。
+
+| 项 | 实现 |
+|---|---|
+| 集中式鉴权 | 权限判定并入 `get_current_user` 依赖（复用本就存在的 User 查询，零额外 DB 开销；同步依赖由 FastAPI 放线程池）+ `core/permissions.py` 的路径→模块映射，**172 / 174 条路由**纳入模块×动作校验（未映射的正好是 login 与 /me） |
+| 业务口径兼容 | 利润 / 提成 / 库存余额三张脱敏只读报表仍允许业务员查看（按 `cost_masked` 脱敏），不按 finance / inventory 写模块一刀切 |
+| 门户隔离 | 门户令牌（`scope=portal`）被内部接口拒绝，内部令牌被 `portal_auth` 拒绝 |
+| 灰度开关 | `AUTH_GUARD_DRY_RUN=<文件>` 只记录不拒绝，上线前可用真实回归流量核对矩阵 |
+| 登录保护 | 连续失败 5 次锁账号 15 分钟（落库）；同一 IP 1 分钟内失败 10 次返回 429。**只统计失败**，成功登录不计数，不影响批量回归 |
+| 报表优化 | `aging` 预加载 shipments 消除 N+1；`health` 补货改一次 `GROUP BY`；`sales/products/channels/health` 改列裁剪，不再构造全量 ORM 实体；`sales` 增加可选 `from_date` / `to_date` |
+
+**实测对比**（2000 产品 / 1500 订单 / 3000 流水 / 2000 审计，SQLite、单 worker、20 并发）：
+
+| 接口 | 优化前 | 优化后 |
+|---|---:|---:|
+| `/api/reports/aging` 单次 | 299 ms | 50 ms |
+| `/api/reports/health` 单次 | 64 ms | 12 ms |
+| `/api/reports/products` 单次 | 43 ms | 6 ms |
+| `/api/reports/sales` 20 并发 | 1830 ms | **372 ms** |
+| `/api/reports/aging` 20 并发 | 6484 ms | **2142 ms** |
+
+> 实测教训：权限校验最初放在 `async` HTTP 中间件里同步查库，20 并发直接雪崩（报表 0/40 成功、60s 超时）。移到已有的 `get_current_user` 依赖后恢复且优于基线。`aging` 在 20 并发下仍约 2.1s，要进 1s 需 P1 的多 worker（限 PG）或进一步 SQL 化。
+
+新增 `scripts/test_p0_guards.py`：越权 403、门户双向隔离、登录失败锁定、6 个报表返回结构一致性；`run_all.py --all` **31/31 通过**。
+
 ### P2 业务护栏（2026-12-05 续）
 
 以 Alembic 增量迁移 `b3feec4bff84` 落地，业务表 40 → 43；**前端 UI 仍未改动**。
@@ -208,7 +235,7 @@ output/           样张输出（报价单/装箱单/走查截图）
 ### Docker 部署实测（2026-12-05，PVE VM 108）
 
 - 环境：Ubuntu 22.04.5 / Docker 29.10 / Compose 5.8；隔离参数 `HTTP_PORT=8081`、`COMPOSE_PROJECT_NAME=hanpei-newerp`，代码目录 `/opt/hanpei-newerp`。
-- 结果：3 容器健康；`/api/health`、SPA、登录（随机密码）、`/api/products`、`/api/orders` 全 200；PostgreSQL `public_tables=41`（40 业务表 + `alembic_version`），head `da3f582f6e48`；原有 80/8008 实例保持 200。P2 代码同步后重跑增量迁移，`public_tables=44`（43 业务表 + 版本表）、head `b3feec4bff84`，两个新护栏接口均 200。
+- 结果：3 容器健康；`/api/health`、SPA、登录（随机密码）、`/api/products`、`/api/orders` 全 200；PostgreSQL `public_tables=41`（40 业务表 + `alembic_version`），head `da3f582f6e48`；原有 80/8008 实例保持 200。P2 代码同步后重跑增量迁移，`public_tables=44`（43 业务表 + 版本表）、head `b3feec4bff84`，两个新护栏接口均 200；P0 同步后 head `1690c0a99921`。
 - **实测抓到并修复 2 个本地/CI 都漏掉的问题**：阿里云 PyPI 未同步锁定的 `fastapi==0.165.2` → pip 报 `ResolutionImpossible`，改用清华 PyPI；Debian 官方 apt 装 `fonts-noto-cjk` 耗 285s，改用清华 trixie 源后全流程从 4m48s 降到 **31s**（apt 5.2s / pip 8.6s）。
 
 验收命令：
@@ -217,7 +244,7 @@ output/           样张输出（报价单/装箱单/走查截图）
 python scripts/run_all.py --all     # 一键回归（自动起停服务 + 夹具）
 python -m ruff check backend/app scripts
 python -m compileall -q backend/app scripts
-cd backend && python -m alembic upgrade head   # 空库应得 43 张业务表，head `b3feec4bff84`
+cd backend && python -m alembic upgrade head   # 空库应得 43 张业务表，head `1690c0a99921`
 cd frontend && npm run build
 ```
 

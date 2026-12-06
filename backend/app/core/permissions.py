@@ -91,3 +91,76 @@ def matrix() -> dict:
         "cost_visible": sorted(role for role in ROLES if cost_visible(role)),
         "see_all": sorted(role for role in ROLES if see_all(role)),
     }
+
+
+# ---- 集中式鉴权：URL 前缀 → 模块（覆盖全部 174 条 /api 路由） ----
+# 用「/api/xxx」三段前缀精确匹配，避免 /api/portal-confirmations 被 /api/portal 误判。
+PUBLIC_PATHS = {
+    "/api/health", "/api/system/version",
+    "/api/auth/login", "/api/portal/login",
+}
+PORTAL_PATH_PREFIX = "/api/portal/"
+
+_ROUTE_MODULE = {
+    "/api/assets": "material",
+    "/api/auth": None,               # /me 只校验登录，不校验模块
+    "/api/bank-accounts": "finance",
+    "/api/categories": "product",
+    "/api/crm": "crm",
+    "/api/customers": "crm",
+    "/api/documents": "document",
+    "/api/export": "report",
+    "/api/finance": "finance",
+    "/api/growth": "lead",
+    "/api/inquiry": "quotation",
+    "/api/mail": "mail",
+    "/api/orders": "order",
+    "/api/portal": "portal",
+    "/api/portal-confirmations": "order",
+    "/api/products": "product",
+    "/api/purchase-orders": "purchase",
+    "/api/purchase-returns": "purchase",
+    "/api/quotations": "quotation",
+    "/api/reports": "report",
+    "/api/search": "product",
+    "/api/shipments": "shipment",
+    "/api/stock": "inventory",
+    "/api/stocktakes": "inventory",
+    "/api/suppliers": "purchase",
+    "/api/system": "system",
+    "/api/warehouses": "inventory",
+}
+
+_ACTION_BY_METHOD = {
+    "GET": "view", "POST": "create", "PUT": "edit",
+    "PATCH": "edit", "DELETE": "delete",
+}
+
+# 允许业务员查看的「脱敏只读报表」：业务口径上原本就靠 cost_masked
+# 隐藏成本/利润，不能按 finance / inventory 写模块一刀切拒绝。
+_READONLY_REPORT_PATHS = {
+    "/api/finance/profits": "report",
+    "/api/finance/commissions": "report",
+    "/api/stock/balances": "report",
+}
+
+
+def resolve(path: str, method: str):
+    """返回 (module, action)；module 为 None 表示该路径不做模块级校验。"""
+    if method.upper() == "GET" and path in _READONLY_REPORT_PATHS:
+        return _READONLY_REPORT_PATHS[path], "view"
+    prefix = "/".join(path.split("/")[:3])
+    module = _ROUTE_MODULE.get(prefix)
+    if not module:
+        return None, None
+    action = _ACTION_BY_METHOD.get(method.upper(), "view")
+    if action == "view" and prefix == "/api/export":
+        action = "export"
+    if method.upper() == "POST" and "approve" in path:
+        action = "approve"
+    return module, action
+
+
+def covered_prefixes() -> list[str]:
+    """供自检使用：列出已映射的前缀。"""
+    return sorted(_ROUTE_MODULE)

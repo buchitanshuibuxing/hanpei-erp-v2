@@ -36,6 +36,7 @@ CORE_TESTS = [
     "test_pl_flow",
     "test_portal_flow",
     "test_p2_guards",
+    "test_p0_guards",
 ]
 
 

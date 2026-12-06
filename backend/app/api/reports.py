@@ -1,7 +1,15 @@
-"""报表看板：销售/利润/产品/渠道分析（数据全部来自真实单据）。"""
+"""报表看板：销售/利润/产品/渠道分析（数据全部来自真实单据）。
+
+P0 性能加固：返回结构完全不变，只做三件事——
+1) 列裁剪：不再构造全量 ORM 实体，只 select 聚合真正需要的列；
+2) 消除 N+1：aging 预加载 shipments、health 补货改一次 GROUP BY；
+3) sales 增加可选时间范围，便于大数据量时收窄扫描。
+"""
 from collections import defaultdict
+from datetime import datetime
 
 from fastapi import APIRouter, Depends
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.deps import cost_masked, data_scoped, get_current_user
@@ -14,25 +22,50 @@ from app.models.user import User
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
 
+def _parse_date(value: str | None):
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        return None
+
+
 @router.get("/sales")
-def sales_report(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
-    orders = db.query(SalesOrder).order_by(SalesOrder.id).all()
+def sales_report(
+    from_date: str | None = None,
+    to_date: str | None = None,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    q = db.query(
+        SalesOrder.created_at, SalesOrder.total,
+        SalesOrder.received_amount, SalesOrder.buyer_name,
+    )
+    start, end = _parse_date(from_date), _parse_date(to_date)
+    if start:
+        q = q.filter(SalesOrder.created_at >= start)
+    if end:
+        q = q.filter(SalesOrder.created_at <= end)
+    rows = q.order_by(SalesOrder.id).all()
+
     monthly: dict[str, dict] = defaultdict(lambda: {"count": 0, "amount": 0.0, "received": 0.0})
     top_customers: dict[str, dict] = defaultdict(lambda: {"count": 0, "amount": 0.0, "received": 0.0})
     total_amount = total_received = 0.0
-    for o in orders:
-        key = o.created_at.strftime("%Y-%m") if o.created_at else "—"
+    for created_at, total, received, buyer in rows:
+        total, received = total or 0, received or 0
+        key = created_at.strftime("%Y-%m") if created_at else "—"
         monthly[key]["count"] += 1
-        monthly[key]["amount"] += o.total or 0
-        monthly[key]["received"] += o.received_amount or 0
-        c = o.buyer_name or "—"
+        monthly[key]["amount"] += total
+        monthly[key]["received"] += received
+        c = buyer or "—"
         top_customers[c]["count"] += 1
-        top_customers[c]["amount"] += o.total or 0
-        top_customers[c]["received"] += o.received_amount or 0
-        total_amount += o.total or 0
-        total_received += o.received_amount or 0
+        top_customers[c]["amount"] += total
+        top_customers[c]["received"] += received
+        total_amount += total
+        total_received += received
     return {
-        "total_orders": len(orders),
+        "total_orders": len(rows),
         "total_amount": round(total_amount, 2),
         "total_received": round(total_received, 2),
         "outstanding": round(total_amount - total_received, 2),
@@ -49,17 +82,17 @@ def sales_report(db: Session = Depends(get_db), _: User = Depends(get_current_us
 
 @router.get("/products")
 def products_report(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
-    rows = (
-        db.query(SalesOrderItem)
-        .options(joinedload(SalesOrderItem.order))
-        .all()
-    )
+    # 原实现 joinedload(order) 但循环里只用 order_id，属于纯多余 JOIN
+    rows = db.query(
+        SalesOrderItem.oe_no, SalesOrderItem.name_snapshot,
+        SalesOrderItem.qty, SalesOrderItem.amount, SalesOrderItem.order_id,
+    ).all()
     agg: dict[str, dict] = defaultdict(lambda: {"qty": 0.0, "amount": 0.0, "orders": set()})
-    for i in rows:
-        key = f"{i.oe_no} {i.name_snapshot}".strip()
-        agg[key]["qty"] += i.qty or 0
-        agg[key]["amount"] += i.amount or 0
-        agg[key]["orders"].add(i.order_id)
+    for oe_no, name, qty, amount, order_id in rows:
+        key = f"{oe_no} {name}".strip()
+        agg[key]["qty"] += qty or 0
+        agg[key]["amount"] += amount or 0
+        agg[key]["orders"].add(order_id)
     out = sorted(
         (
             {
@@ -77,17 +110,16 @@ def products_report(db: Session = Depends(get_db), _: User = Depends(get_current
 
 @router.get("/channels")
 def channels_report(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
-    leads = db.query(Lead).all()
     agg: dict[str, dict] = defaultdict(lambda: {"total": 0, "converted": 0, "lost": 0})
-    for l in leads:
-        agg[l.channel]["total"] += 1
-        if l.status == "CONVERTED":
-            agg[l.channel]["converted"] += 1
-        if l.status == "LOST":
-            agg[l.channel]["lost"] += 1
+    for channel, status in db.query(Lead.channel, Lead.status).all():
+        agg[channel]["total"] += 1
+        if status == "CONVERTED":
+            agg[channel]["converted"] += 1
+        if status == "LOST":
+            agg[channel]["lost"] += 1
     owners: dict[str, int] = defaultdict(int)
-    for c in db.query(Customer).filter(Customer.deleted_at.is_(None)).all():
-        owners[c.owner_name or "未分配"] += 1
+    for (owner,) in db.query(Customer.owner_name).filter(Customer.deleted_at.is_(None)).all():
+        owners[owner or "未分配"] += 1
     return {
         "channels": [
             {
@@ -105,50 +137,60 @@ def channels_report(db: Session = Depends(get_db), _: User = Depends(get_current
 @router.get("/health")
 def health(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
     """经营健康：客户流失预警 / 产品毛利 TOP-FLOP / 补货建议。"""
-    from datetime import datetime, timedelta
+    from datetime import timedelta
 
     from app.models.product import Product
+    from app.models.purchase import StockBalance
 
     cutoff = datetime.utcnow() - timedelta(days=90)
     # 流失预警：历史下过单、近 90 天无单
     lost = []
     seen: dict[str, dict] = {}
-    for o in db.query(SalesOrder).order_by(SalesOrder.id).all():
-        key = o.buyer_name or "—"
+    for buyer, created_at, total in db.query(
+        SalesOrder.buyer_name, SalesOrder.created_at, SalesOrder.total
+    ).order_by(SalesOrder.id).all():
+        key = buyer or "—"
         s = seen.setdefault(key, {"last": None, "count": 0, "total": 0.0})
         s["count"] += 1
-        s["total"] += o.total or 0
-        if o.created_at and (s["last"] is None or o.created_at > s["last"]):
-            s["last"] = o.created_at
+        s["total"] += total or 0
+        if created_at and (s["last"] is None or created_at > s["last"]):
+            s["last"] = created_at
     for name, s in seen.items():
         if s["last"] and s["last"] < cutoff:
             lost.append({"name": name, "last_order": s["last"].strftime("%Y-%m-%d"), "count": s["count"], "total": round(s["total"], 2)})
     lost.sort(key=lambda x: -x["total"])
 
-    # 产品毛利 TOP / FLOP（按订单行毛利率）
+    # 产品毛利 TOP / FLOP：直接查订单行，不再加载全部订单实体
     prod_margin: dict[str, dict] = {}
-    for o in db.query(SalesOrder).options(joinedload(SalesOrder.items)).all():
-        for i in o.items:
-            if not i.oe_no:
-                continue
-            p = prod_margin.setdefault(i.oe_no, {"oe": i.oe_no, "name": i.name_snapshot, "margin_sum": 0.0, "n": 0, "amount": 0.0})
-            if i.unit_price and i.cost_snapshot is not None and i.cost_snapshot > 0:
-                p["margin_sum"] += (i.unit_price - i.cost_snapshot) / i.unit_price * 100
-                p["n"] += 1
-            p["amount"] += i.amount or 0
+    for oe_no, name, unit_price, cost_snapshot, amount in db.query(
+        SalesOrderItem.oe_no, SalesOrderItem.name_snapshot,
+        SalesOrderItem.unit_price, SalesOrderItem.cost_snapshot, SalesOrderItem.amount,
+    ).all():
+        if not oe_no:
+            continue
+        p = prod_margin.setdefault(oe_no, {"oe": oe_no, "name": name, "margin_sum": 0.0, "n": 0, "amount": 0.0})
+        if unit_price and cost_snapshot is not None and cost_snapshot > 0:
+            p["margin_sum"] += (unit_price - cost_snapshot) / unit_price * 100
+            p["n"] += 1
+        p["amount"] += amount or 0
     ranked = [dict(x, margin=round(x["margin_sum"] / x["n"], 1)) for x in prod_margin.values() if x["n"]]
     ranked.sort(key=lambda x: -x["margin"])
 
-    # 补货建议：低于安全库存 → 建议补到 2 倍安全线
-    from app.models.purchase import StockBalance
-
+    # 补货建议：一次 GROUP BY 取代「每个产品查一次库存」的 N+1
+    stock_by_product = dict(
+        db.query(StockBalance.product_id, func.sum(StockBalance.qty))
+        .group_by(StockBalance.product_id)
+        .all()
+    )
     replenish = []
-    for p in db.query(Product).filter(Product.deleted_at.is_(None), Product.safety_qty > 0).all():
-        stock = sum(b.qty or 0 for b in db.query(StockBalance).filter(StockBalance.product_id == p.id).all())
-        if stock < (p.safety_qty or 0):
+    for pid, code, name, safety in db.query(
+        Product.id, Product.code, Product.name_cn, Product.safety_qty
+    ).filter(Product.deleted_at.is_(None), Product.safety_qty > 0).all():
+        stock = stock_by_product.get(pid) or 0
+        if stock < (safety or 0):
             replenish.append({
-                "code": p.code, "name": p.name_cn, "stock": stock,
-                "safety": p.safety_qty, "suggest": round(p.safety_qty * 2 - stock),
+                "code": code, "name": name, "stock": stock,
+                "safety": safety, "suggest": round(safety * 2 - stock),
             })
     return {
         "lost_customers": lost[:10],
@@ -166,6 +208,8 @@ def aging_report(db: Session = Depends(get_db), user: User = Depends(get_current
     q = db.query(SalesOrder).filter(SalesOrder.status != "CANCELLED")
     if data_scoped(user):
         q = q.filter(SalesOrder.owner_name == (user.name or user.username))
+    # P0：预加载 shipments，避免每个订单懒加载一次（无 due_date 时原实现是 N+1）
+    q = q.options(joinedload(SalesOrder.shipments))
     today = date.today()
     buckets = {k: {"count": 0, "amount": 0.0} for k in ("未到期", "0-30", "31-60", "61-90", "90+")}
     rows = []

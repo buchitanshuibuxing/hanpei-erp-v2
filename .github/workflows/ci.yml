@@ -53,7 +53,8 @@ jobs:
           assert len(tables) == 43, f'business tables={len(tables)}'
           assert {'sequences', 'idempotency_keys', 'portal_confirmations'} <= set(tables)
           head = engine.connect().execute(text('select version_num from alembic_version')).scalar()
-          assert head == 'b3feec4bff84', head
+          assert head == '1690c0a99921', head
+          assert 'failed_count' in [c['name'] for c in i.get_columns('users')]
           print(f'migration OK: {len(tables)} business tables, head={head}')
           "
 

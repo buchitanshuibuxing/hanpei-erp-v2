@@ -1,5 +1,8 @@
-"""当前用户依赖（JWT）。"""
-from fastapi import Depends, HTTPException, status
+"""当前用户依赖（JWT）+ P0 集中式权限校验。"""
+import json
+import os
+
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -45,18 +48,53 @@ def refresh_role_perms(db) -> None:
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
+    request: Request,
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
 ) -> User:
+    """校验登录 + 模块×动作权限。
+
+    P0：权限判定放在这里而不是 HTTP 中间件——本依赖每次请求本来就要查一次
+    User，复用它等于零额外查询；且同步依赖由 FastAPI 放线程池执行，不会阻塞
+    事件循环（放 async 中间件里实测会让 20 并发雪崩）。角色/停用状态始终是最新值。
+    """
     try:
         payload = decode_token(token)
-        user_id = int(payload["sub"])
     except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="登录已失效，请重新登录"
+        )
+    # 门户令牌的 sub 是 "portal:xxx"，先判 scope 再取整，避免误报 401
+    if payload.get("scope") == "portal":
+        raise HTTPException(status_code=403, detail="请使用内部账号登录")
+    try:
+        user_id = int(payload["sub"])
+    except (TypeError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="登录已失效，请重新登录"
         )
     user = db.get(User, user_id)
     if not user or user.status != "ACTIVE":
         raise HTTPException(status_code=401, detail="用户不存在或已停用")
+
+    module, action = permissions.resolve(request.url.path, request.method)
+    if module and not permissions.can(user.role or "", module, action):
+        # 灰度开关：只记录不拒绝，便于上线前用真实流量核对矩阵
+        dry = os.getenv("AUTH_GUARD_DRY_RUN")
+        if dry:
+            try:
+                with open(dry, "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps({
+                        "path": request.url.path, "method": request.method,
+                        "role": user.role or "", "module": module, "action": action,
+                    }, ensure_ascii=False) + "\n")
+            except OSError:
+                pass
+        else:
+            raise HTTPException(
+                status_code=403,
+                detail=f"无权限执行 {module}.{action}（角色：{user.role or '未设置'}）",
+            )
     return user
 
 
