@@ -202,64 +202,74 @@ def health(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
 
 @router.get("/aging")
 def aging_report(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    """应收账龄分析：起算日=应收到期日（提单日+客户账期）；无到期日按出运日/下单日兜底并标注口径。"""
+    """SQL 化原型：列裁剪 + 一次 GROUP BY 取出运日，无 ORM 实体、无懒加载；返回结构不变。"""
     from datetime import date
+    from datetime import datetime as _dt
 
-    q = db.query(SalesOrder).filter(SalesOrder.status != "CANCELLED")
+    from app.models.order import Shipment
+
+    def _as_date(v):
+        if isinstance(v, _dt):
+            return v.date()
+        if isinstance(v, date):
+            return v
+        return _dt.fromisoformat(str(v)[:19]).date()
+
+    cols = (
+        SalesOrder.id, SalesOrder.order_no, SalesOrder.buyer_name,
+        SalesOrder.owner_name, SalesOrder.currency, SalesOrder.total,
+        SalesOrder.received_amount, SalesOrder.due_date, SalesOrder.created_at,
+    )
+    q = db.query(*cols).filter(SalesOrder.status != "CANCELLED")
     if data_scoped(user):
         q = q.filter(SalesOrder.owner_name == (user.name or user.username))
-    # P0：预加载 shipments，避免每个订单懒加载一次（无 due_date 时原实现是 N+1）
-    q = q.options(joinedload(SalesOrder.shipments))
+    raw = q.order_by(SalesOrder.id.desc()).all()
+
+    departed = dict(
+        db.query(Shipment.order_id, func.min(Shipment.created_at))
+        .filter(Shipment.status.in_(("DEPARTED", "ARRIVED", "RECEIVED")))
+        .group_by(Shipment.order_id)
+        .all()
+    )
     today = date.today()
     buckets = {k: {"count": 0, "amount": 0.0} for k in ("未到期", "0-30", "31-60", "61-90", "90+")}
     rows = []
     total_unpaid = 0.0
-    for o in q.order_by(SalesOrder.id.desc()).all():
-        unpaid = round((o.total or 0) - (o.received_amount or 0), 2)
+    for oid, order_no, buyer, owner, currency, total, received, due_date, created_at in raw:
+        unpaid = round((total or 0) - (received or 0), 2)
         if unpaid <= 0.01:
             continue
-        if o.due_date:
-            basis = "到期日"
-            anchor = o.due_date
+        if due_date:
+            basis, anchor = "到期日", due_date
+        elif oid in departed:
+            basis, anchor = "出运日", _as_date(departed[oid])
         else:
-            departed = [s.created_at.date() for s in (o.shipments or []) if s.status in ("DEPARTED", "ARRIVED", "RECEIVED") and s.created_at]
-            if departed:
-                basis = "出运日"
-                anchor = min(departed)
-            else:
-                basis = "下单日"
-                anchor = o.created_at.date() if o.created_at else today
-        aging_days = max(0, (today - anchor).days) if o.due_date else max(0, (today - anchor).days)
-        if o.due_date and today <= o.due_date:
-            aging_days = 0
+            basis = "下单日"
+            anchor = _as_date(created_at) if created_at else today
+        aging_days = max(0, (today - anchor).days)
+        if due_date and today <= due_date:
+            aging_days, bucket = 0, "未到期"
+        elif aging_days <= 30:
+            bucket = "0-30"
+        elif aging_days <= 60:
+            bucket = "31-60"
+        elif aging_days < 90:
+            bucket = "61-90"
+        else:
+            bucket = "90+"
+        if aging_days == 0:
             bucket = "未到期"
-        else:
-            if aging_days <= 30:
-                bucket = "0-30"
-            elif aging_days <= 60:
-                bucket = "31-60"
-            elif aging_days < 90:
-                bucket = "61-90"
-            else:
-                bucket = "90+"
-            if aging_days == 0:
-                bucket = "未到期"
         buckets[bucket]["count"] += 1
         buckets[bucket]["amount"] = round(buckets[bucket]["amount"] + unpaid, 2)
         total_unpaid += unpaid
-        rows.append(
-            {
-                "order_no": o.order_no,
-                "buyer_name": o.buyer_name,
-                "owner_name": o.owner_name or "未分配",
-                "currency": o.currency,
-                "unpaid": unpaid,
-                "due_date": str(o.due_date) if o.due_date else None,
-                "basis": basis,
-                "aging_days": aging_days if bucket != "未到期" else max(0, (today - anchor).days if o.due_date else 0),
-                "bucket": bucket,
-            }
-        )
+        rows.append({
+            "order_no": order_no, "buyer_name": buyer,
+            "owner_name": owner or "未分配", "currency": currency,
+            "unpaid": unpaid, "due_date": str(due_date) if due_date else None,
+            "basis": basis,
+            "aging_days": aging_days if bucket != "未到期" else max(0, (today - anchor).days if due_date else 0),
+            "bucket": bucket,
+        })
     return {"rows": rows, "buckets": buckets, "total_unpaid": round(total_unpaid, 2)}
 
 

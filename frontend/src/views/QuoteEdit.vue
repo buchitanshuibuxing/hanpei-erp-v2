@@ -85,7 +85,7 @@
         <thead>
           <tr>
             <th style="width: 36px">#</th><th>OE 号</th><th>品名</th><th>PACKAGE</th><th>单位</th>
-            <th class="num">数量</th><th class="num">单价(SAR)</th><th class="num">金额(SAR)</th><th class="num">成本</th><th class="num">毛利率</th><th></th>
+            <th class="num">数量</th><th class="num">单价({{ form.currency }})</th><th class="num">金额({{ form.currency }})</th><th class="num">成本</th><th class="num">毛利率</th><th></th>
           </tr>
         </thead>
         <tbody>
@@ -99,6 +99,10 @@
             <td class="num">
               <input v-model.number="it.unit_price" type="number" min="0" step="0.01" style="width: 80px; text-align: right; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" />
               <div v-if="it._memory" style="font-size: 10px; color: var(--green); white-space: nowrap">{{ it._memory }}</div>
+              <details v-if="it._memoryLines && it._memoryLines.length > 1" style="font-size: 10px; color: var(--gray); white-space: nowrap">
+                <summary style="cursor: pointer">近 {{ it._memoryLines.length }} 次报价</summary>
+                <div v-for="(line, k) in it._memoryLines" :key="k">{{ line }}</div>
+              </details>
             </td>
             <td class="num">{{ fmt((it.qty || 0) * (it.unit_price || 0)) }}</td>
             <td class="num" style="color: #9ca3af">{{ it.cost_snapshot ? fmt(it.cost_snapshot) : '—' }}</td>
@@ -158,6 +162,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../api'
 import { confirmBox, toast } from '../ui'
+import { applyPriceMemory, hydrateQuoteItems } from '../priceMemory'
 
 const route = useRoute()
 const router = useRouter()
@@ -198,6 +203,7 @@ function marginOf(it) {
 function onCustomer(id) {
   const c = customers.value.find((x) => x.id === id)
   if (c) form.value.currency = c.currency || form.value.currency
+  hydrateQuoteItems(form.value.items, form)
 }
 function quickCustomer() {
   const name = window.prompt('新客户名称（快速建档）')
@@ -240,20 +246,12 @@ function addFromProduct(p) {
   form.value.items.push(it)
   searchResults.value = []
   searchKw.value = ''
-  // 客户价格记忆：同客户同 OE/产品自动带出上次报价
-  if (form.value.customer_id) {
-    api
-      .quotePriceMemory({ customer_id: form.value.customer_id, oe: oe, product_id: p.id })
-      .then((m) => {
-        const last = m && m.last
-        if (last && last.price) {
-          it.unit_price = last.price
-          it._memory = `上次报价 ${last.currency} ${Number(last.price).toFixed(2)}（${last.date} ${last.quote_no}）`
-          toast(`已带出该客户上次报价：${last.currency} ${Number(last.price).toFixed(2)}`)
-        }
-      })
-      .catch(() => {})
-  }
+  // 客户价格记忆：同客户同 OE/产品；仅同币种才自动套用，跨币种只展示
+  applyPriceMemory(it, form).then((m) => {
+    if (m && m.last && m.last.same_currency && m.last.price) {
+      toast(`已带出该客户上次报价：${m.last.currency} ${Number(m.last.price).toFixed(2)}`)
+    }
+  })
 }
 function addManual() {
   form.value.items.push({ product_id: null, oe_no: '', name_snapshot: '', package_snapshot: '', unit: 'pcs', qty: 1, unit_price: 0, cost_snapshot: 0, match_status: 'MATCHED' })
@@ -354,5 +352,7 @@ onMounted(async () => {
       toast(e.message)
     }
   }
+  // 询价单导入 / 快速报价片段转入的草稿，打开时批量补齐客户历史价
+  hydrateQuoteItems(form.value.items, form)
 })
 </script>

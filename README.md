@@ -3,7 +3,7 @@
 面向**汽车配件外贸公司**的一体化管理系统：**进销存完整闭环 + 外贸增强 + 获客采集 + 素材/价格记忆**。
 以 OE 号为核心（无车型件概念），覆盖 询价 → 报价 → 订单 → 采购/库存 → 出运/单证 → 收款/利润 → 售后 全业务链，并内置客户门户、阿语报价单、角色数据隔离等外贸特色能力。
 
-> 当前版本：**v2.1 + 工程加固（2026-12-05）**（`scripts/run_all.py` 一键回归 31 套、含 P0 / P2 边界；**界面、原型设计语言与全部业务功能未改动**，加固只作用于可运行性 / 依赖 / 迁移 / 日志 / 安全）· 详细规划见 [ERP系统规划方案.md](ERP系统规划方案.md) · 加固清单见第 8 节
+> 当前版本：**v2.1.0（2026-12-06）**（`scripts/run_all.py --all` 一键回归 33 套；**界面、原型设计语言与全部业务功能未改动**，改动只作用于业务正确性 / 性能 / 工程治理）· 详细规划见 [ERP系统规划方案.md](ERP系统规划方案.md) · 变更见 [CHANGELOG.md](CHANGELOG.md) 与第 8、9 节
 
 ---
 
@@ -85,7 +85,7 @@ cd deploy && sudo bash install.sh
 sudo HTTP_PORT=8081 COMPOSE_PROJECT_NAME=hanpei-newerp bash install.sh
 ```
 
-脚本：检测/安装 Docker → 生成随机密钥与初始管理员密码（`.env` 权限 600）→ 多阶段构建前后端镜像 → 启动 PostgreSQL + 后端 + Nginx → 等待 `/api/health` 200 → 打印访问地址与随机密码；失败会打印容器日志并以非零退出。容器启动先执行 `alembic upgrade head`。**已在 PVE Ubuntu 22.04 VM 实测通过**（见第 8 节）。备份 `bash backup.sh`。
+脚本：检测/安装 Docker → 生成随机密钥与初始管理员密码（`.env` 权限 600）→ 多阶段构建前后端镜像 → 启动 PostgreSQL + 后端 + Nginx → 等待 `/api/health` 200 → 打印访问地址与随机密码；失败会打印容器日志并以非零退出。容器启动先执行 `alembic upgrade head`。**已在 PVE Ubuntu 22.04 VM 实测通过**（见第 8 节）。备份 `bash backup.sh`、恢复 `bash restore.sh <备份>`、升级 `bash upgrade.sh <源码包>`；API 文档位于 `/docs`、`/openapi.json`、`/redoc`。
 
 ## 4. 测试体系
 
@@ -93,13 +93,13 @@ sudo HTTP_PORT=8081 COMPOSE_PROJECT_NAME=hanpei-newerp bash install.sh
 
 ```bash
 python scripts/run_all.py             # 核心套件
-python scripts/run_all.py --all       # 全部 31 套
+python scripts/run_all.py --all       # 全部 33 套
 python scripts/run_all.py --port 8019 # 换端口避免冲突
 ```
 
 `run_all.py` 会创建临时 SQLite 库 → 写入种子数据 → 调用 `fixtures.py` 用业务 API 补齐前置数据（供应商 / 采购单 / 12 条订单 / 门户账号）→ 自动起停 uvicorn → 逐套执行并汇总 PASS/FAIL，失败时打印完整 stdout/stderr。**测试不再依赖任何预置 db 快照**，服务地址通过 `ERP_BASE_URL` 注入。
 
-### 单套执行（`scripts/`，31 套，幂等可重跑）
+### 单套执行（`scripts/`，33 套，幂等可重跑）
 
 ```bash
 # 单套（服务需已启动）
@@ -157,7 +157,7 @@ frontend/
 scripts/          27 套端到端测试 + 数据整理脚本
 chrome-extension/ 浏览器剪藏扩展
 desktop/          Electron 桌面客户端（Windows 安装包已出）
-deploy/           Docker 一键部署（install.sh / backup.sh）
+deploy/           Docker 一键部署（install.sh / backup.sh / restore.sh / upgrade.sh）
 prototype/        页面原型（静态 HTML）
 output/           样张输出（报价单/装箱单/走查截图）
 ```
@@ -213,9 +213,9 @@ output/           样张输出（报价单/装箱单/走查截图）
 | `/api/reports/sales` 20 并发 | 1830 ms | **372 ms** |
 | `/api/reports/aging` 20 并发 | 6484 ms | **2142 ms** |
 
-> 实测教训：权限校验最初放在 `async` HTTP 中间件里同步查库，20 并发直接雪崩（报表 0/40 成功、60s 超时）。移到已有的 `get_current_user` 依赖后恢复且优于基线。`aging` 在 20 并发下仍约 2.1s，要进 1s 需 P1 的多 worker（限 PG）或进一步 SQL 化。
+> 实测教训：权限校验最初放在 `async` HTTP 中间件里同步查库，20 并发直接雪崩（报表 0/40 成功、60s 超时）。移到已有的 `get_current_user` 依赖后恢复且优于基线。**多 worker 经 1/2/4 worker 对照实测后明确暂缓**（低并发退化 2–4 倍、催办重复、权限缓存不一致）；`aging` 改走第 9 节的 SQL 化，PG 单 worker 20 并发 p95 降到 546ms。
 
-新增 `scripts/test_p0_guards.py`：越权 403、门户双向隔离、登录失败锁定、6 个报表返回结构一致性；`run_all.py --all` **31/31 通过**。
+新增 `scripts/test_p0_guards.py`：越权 403、门户双向隔离、登录失败锁定、6 个报表返回结构一致性；`run_all.py --all` 当时 **31/31 通过**（现为 33/33）。
 
 ### P2 业务护栏（2026-12-05 续）
 
@@ -246,7 +246,24 @@ python -m ruff check backend/app scripts
 python -m compileall -q backend/app scripts
 cd backend && python -m alembic upgrade head   # 空库应得 43 张业务表，head `1690c0a99921`
 cd frontend && npm run build
+bash deploy/restore.sh <备份>   # 恢复前请先在测试实例演练
 ```
 
+## 9. v2.1.0 收口（2026-12-06）：客户历史价 / 性能 / 工程治理
+
+**主线定位**：面向汽配外贸批发商，以 **OE + 品牌**为核心，**不做车型适配 / 全量车型库**。界面版式仍未改动（仅报价明细表头币种改为随单据动态显示、单价单元格内增加历史价展开）。
+
+| 类别 | 内容 |
+|---|---|
+| 客户历史价 | `/api/quotations/price-memory` 改单条 SQL（消除「客户超过 100 张报价就漏查」与 N+1），返回近 5 次含币种 / 汇率 / 单位 / 数量 / 单号 / 日期；新增 `/price-memory/batch` 一次补齐整张草稿；**同币种自动带价，跨币种只展示不自动套用**；`frontend/src/priceMemory.js` 统一承接「产品搜索加入行」与「草稿加载」（询价单导入 / 快速报价片段转入） |
+| 报表 | SQL 化 `aging`（列裁剪 + 一次 `GROUP BY` 取出运日），返回结构逐字段一致；PG 单 worker 20 并发 p95 **1271 → 546 ms** |
+| OE 匹配 | 一次载入 OE 索引 + 一次取产品快照 + 纯内存匹配，返回结构逐字段一致；2000 产品规模下万行全命中 **11.86 s → 37.8 ms**、万行全未命中 **10.24 s → 770 ms** |
+| 工程治理 | `LICENSE`（Apache-2.0）、`SECURITY.md`、`CHANGELOG.md`、`.github/dependabot.yml`；CI 增加增量迁移断言、ruff 锁版本、回归改全量套件 |
+| 运维闭环 | `deploy/restore.sh`（危险确认 + 自动回滚备份）、`deploy/upgrade.sh`（备份 → 包校验 → 保留 `.env` → 重建迁移），消除 `install.sh` 里升级提示的死链；Nginx 显式反代 `/docs` `/openapi.json` `/redoc`（此前被 SPA 兜底返回前端页面） |
+
+**验收**：`run_all.py --all` **33/33**；ruff / compileall 全绿；Alembic 空库 43 张业务表、增量路径老用户补列默认值正确；新增 `scripts/test_price_memory_guards.py`（101 张报价 / 跨币种 / 批量 / 归一化 / 5 条上限）与 `scripts/test_oe_bulk.py`（5000 行 < 5s 闸门）。
+
+**明确不做**：多 worker（实测低并发退化 2–4 倍、催办重复、权限进程内缓存不一致）、车型适配、多租户 / 微服务 / 工作流引擎 / 完整 i18n / 消息队列。
+
 ---
-*规划、数据结构、实现、测试四者一致 —— v2.1（2026-11-23）：进销存闭环补全（盘点单/采购退货单）+ 客户价格记忆。*
+*规划、数据结构、实现、测试四者一致 —— v2.1（2026-11-23）：进销存闭环补全（盘点单/采购退货单）+ 客户价格记忆；v2.1.0（2026-12-06）：客户历史价修正、OE 批量匹配与报表 SQL 化、工程治理收口。*

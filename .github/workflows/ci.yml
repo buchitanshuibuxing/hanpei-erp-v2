@@ -1,6 +1,5 @@
 name: CI
 
-# 说明：new-erp 目前作为独立参考实现放在工作区中；待其单独成仓后本工作流自动生效。
 on:
   push:
     branches: [main]
@@ -27,7 +26,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt -c backend/constraints.txt
-          pip install ruff
+          pip install ruff==0.17.6
 
       - name: 语法编译检查
         run: python -m compileall -q backend/app scripts
@@ -35,8 +34,8 @@ jobs:
       - name: Lint
         run: ruff check backend/app scripts
 
-      - name: 全量端到端测试（自动起停服务）
-        run: python scripts/run_all.py
+      - name: 全量端到端测试（自动起停服务 + 夹具）
+        run: python scripts/run_all.py --all
 
       - name: Alembic 空库迁移验证
         working-directory: backend
@@ -56,6 +55,37 @@ jobs:
           assert head == '1690c0a99921', head
           assert 'failed_count' in [c['name'] for c in i.get_columns('users')]
           print(f'migration OK: {len(tables)} business tables, head={head}')
+          "
+
+      - name: Alembic 增量迁移验证（模拟已有老库加列）
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite:///${{ github.workspace }}/data/ci_upgrade.db
+        run: |
+          mkdir -p ../data && rm -f ../data/ci_upgrade.db
+          python -m alembic upgrade b3feec4bff84
+          python -c "
+          import sqlite3
+          c = sqlite3.connect('../data/ci_upgrade.db')
+          c.execute(\"insert into users (username,password_hash,name,role,status) values ('olduser','x','旧用户','业务员','ACTIVE')\")
+          c.commit(); c.close()
+          print('seeded legacy user on b3feec4bff84')
+          "
+          python -m alembic upgrade head
+          python -c "
+          import sqlite3
+          from sqlalchemy import inspect, text
+          from app.database import engine
+          i = inspect(engine)
+          cols = [c['name'] for c in i.get_columns('users')]
+          assert {'failed_count', 'locked_until'} <= set(cols), cols
+          head = engine.connect().execute(text('select version_num from alembic_version')).scalar()
+          assert head == '1690c0a99921', head
+          c = sqlite3.connect('../data/ci_upgrade.db')
+          row = c.execute('select username, failed_count, locked_until from users').fetchone()
+          assert row == ('olduser', 0, None), row
+          c.close()
+          print('incremental migration OK:', row, 'head', head)
           "
 
   frontend:

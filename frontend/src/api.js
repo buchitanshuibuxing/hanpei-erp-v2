@@ -133,6 +133,7 @@ export default {
   getPurchaseReturn: (id) => api.get(`/api/purchase-returns/${id}`),
   confirmPurchaseReturn: (id) => api.post(`/api/purchase-returns/${id}/confirm`),
   quotePriceMemory: (params) => api.get('/api/quotations/price-memory', { params }),
+  quotePriceMemoryBatch: (body) => api.post('/api/quotations/price-memory/batch', body),
   reportAging: () => api.get('/api/reports/aging'),
   customerUpdate: (id, body) => api.put(`/api/customers/${id}`, body),
   createPurchaseOrder: (data) => api.post('/api/purchase-orders', data),

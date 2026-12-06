@@ -1,14 +1,15 @@
-from app.core.numbering import next_no
 """报价接口：询价匹配 → 报价 CRUD → 发送打点 → QT PDF 导出。"""
 from datetime import date, datetime, timedelta
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Body, Depends, File, HTTPException, UploadFile
 from fastapi.responses import Response
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.config import settings
 from app.core.deps import cost_masked, data_scoped, get_current_user
+from app.core.normalize import normalize_oe
+from app.core.numbering import next_no
 from app.database import get_db
 from app.models.customer import BankAccount, Customer
 from app.models.quotation import Quotation, QuotationItem
@@ -176,44 +177,111 @@ def create_quote(
     return q
 
 
+def _oe_sql_expr():
+    """与 core.normalize.normalize_oe 等价的 SQL 表达式：去空格/横杠/下划线 + 大写。"""
+    expr = func.upper(QuotationItem.oe_no)
+    for ch in (" ", "-", "_"):
+        expr = func.replace(expr, ch, "")
+    return expr
+
+
+def _history_rows(db: Session, customer_id: int, oe_norm: str, product_id: int | None, limit: int = 5):
+    """单条 SQL 取该客户同 OE/产品的最近报价行。
+
+    旧实现先 limit(100) 再遍历 q.items（N+1 懒加载），老客户超过 100 张报价就会
+    漏掉更早的同 OE 价格。这里直接 join 明细表并按单据/行倒序，无数量上限盲区。
+    """
+    conds = []
+    if oe_norm:
+        conds.append(_oe_sql_expr() == oe_norm)
+    if product_id:
+        conds.append(QuotationItem.product_id == product_id)
+    if not conds:
+        return []
+    rows = (
+        db.query(QuotationItem, Quotation)
+        .join(Quotation, QuotationItem.quotation_id == Quotation.id)
+        .filter(Quotation.customer_id == customer_id)
+        .filter(QuotationItem.unit_price > 0)
+        .filter(or_(QuotationItem.is_deleted.is_(False), QuotationItem.is_deleted.is_(None)))
+        .filter(or_(*conds))
+        .order_by(Quotation.id.desc(), QuotationItem.id.desc())
+        .limit(limit)
+        .all()
+    )
+    out = []
+    for it, q in rows:
+        rate = q.exchange_rate or 1
+        out.append(
+            {
+                "price": it.unit_price,
+                "currency": q.currency or "",
+                "quote_no": q.quote_no,
+                "date": q.created_at.strftime("%Y-%m-%d") if q.created_at else "",
+                "qty": it.qty,
+                "unit": it.unit or "",
+                "oe_no": it.oe_no or "",
+                "product_id": it.product_id,
+                "exchange_rate": rate,
+                "base_price": round((it.unit_price or 0) * rate, 2),
+            }
+        )
+    return out
+
+
+def _mark_currency(last: dict | None, currency: str):
+    if not last:
+        return None
+    item = dict(last)
+    item["same_currency"] = bool(currency) and str(item["currency"]).upper() == currency.upper()
+    # 系统内没有可靠的实时汇率源：币种不同时只展示历史价，绝不自动套用，避免报错价。
+    item["convertible"] = item["same_currency"]
+    return item
+
+
 @router.get("/price-memory")
 def price_memory(
     customer_id: int,
     oe: str = "",
     product_id: int | None = None,
+    currency: str = "",
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
-    """客户价格记忆：该客户历史报价中同 OE/产品的最近价格（新报价自动带出）。"""
-    from app.core.normalize import normalize_oe
-
+    """客户价格记忆：同客户同 OE/产品的最近 5 次报价（新报价自动带出同币种价）。"""
     oe_norm = normalize_oe(oe) if oe else ""
-    qs = (
-        db.query(Quotation)
-        .filter(Quotation.customer_id == customer_id)
-        .order_by(Quotation.id.desc())
-        .limit(100)
-        .all()
-    )
-    history = []
-    for q in qs:
-        for it in q.items:
-            hit = (oe_norm and it.oe_no and normalize_oe(it.oe_no) == oe_norm) or (
-                product_id and it.product_id == product_id
-            )
-            if hit and it.unit_price:
-                history.append(
-                    {
-                        "price": it.unit_price,
-                        "currency": q.currency,
-                        "quote_no": q.quote_no,
-                        "date": q.created_at.strftime("%Y-%m-%d") if q.created_at else "",
-                        "qty": it.qty,
-                    }
-                )
-        if len(history) >= 5:
-            break
-    return {"last": history[0] if history else None, "history": history[:5]}
+    history = _history_rows(db, customer_id, oe_norm, product_id)
+    return {
+        "last": _mark_currency(history[0] if history else None, currency),
+        "history": history,
+        "currency": currency,
+    }
+
+
+@router.post("/price-memory/batch")
+def price_memory_batch(
+    body: dict = Body(...),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    """批量补齐整张报价草稿的所有行（按 OE/产品去重），避免前端逐行请求。"""
+    customer_id = int(body.get("customer_id") or 0)
+    currency = str(body.get("currency") or "")
+    lines = body.get("lines") or []
+    cache: dict = {}
+    items = []
+    for line in lines:
+        oe_norm = normalize_oe(line.get("oe") or "")
+        pid = line.get("product_id") or 0
+        key = (oe_norm, pid)
+        if key not in cache:
+            history = _history_rows(db, customer_id, oe_norm, pid)
+            cache[key] = {
+                "last": _mark_currency(history[0] if history else None, currency),
+                "history": history,
+            }
+        items.append(cache[key])
+    return {"items": items}
 
 
 @router.get("/{quote_id}", response_model=QuoteOut)

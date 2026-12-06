@@ -31,6 +31,7 @@ CORE_TESTS = [
     "test_stock_import",
     "test_stocktake_return",
     "test_price_memory",
+    "test_price_memory_guards",
     "test_scope_flow",
     "test_approval_flow",
     "test_pl_flow",
