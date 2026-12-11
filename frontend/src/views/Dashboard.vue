@@ -3,8 +3,8 @@
     <div class="page-head">
       <h2>工作台</h2>
       <div class="actions">
-        <button class="btn" @click="$router.push('/quick-price')">⚡ 快速查价</button>
-        <button class="btn" @click="$router.push('/quote-import')">📥 导入询价</button>
+        <button class="btn" @click="$router.push('/quick-price')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> 快速查价</button>
+        <button class="btn" @click="$router.push('/quote-import')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg> 导入询价</button>
         <button class="btn primary" @click="$router.push('/quotes/new')">＋ 新建报价</button>
       </div>
     </div>
@@ -12,12 +12,12 @@
     <!-- 新手引导（可关闭） -->
     <div v-if="showOnboarding" class="card" style="margin-bottom: 14px">
       <h3>
-        🚀 新手上路（点任务直达，完成后自动打勾）
+        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c-1 2-1 5-1 5s3 0 5-1 M9 15l-3-3c2-6 7-9 14-9 0 7-3 12-9 14l-3-3 M14 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></svg> 新手上路（点任务直达，完成后自动打勾）
         <span class="more" @click="dismissOnboarding">不再显示</span>
       </h3>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2)">
         <div v-for="t in onboarding" :key="t.text" class="todo" style="cursor: pointer" @click="$router.push(t.go)">
-          <div class="ic" :style="t.done ? 'background:var(--green-bg);color:var(--green)' : 'background:var(--blue-light);color:var(--blue)'">{{ t.done ? '✓' : t.icon }}</div>
+          <div class="ic" :style="t.done ? 'background:var(--green-bg);color:var(--green)' : 'background:var(--blue-light);color:var(--blue)'"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
           <div class="txt"><b>{{ t.text }}</b><div class="s">{{ t.done ? '已完成' : t.todo }}</div></div>
         </div>
       </div>
@@ -32,7 +32,7 @@
 
     <div class="grid g2">
       <div class="card">
-        <h3>🔔 待办与提醒 <span class="more">全部 →</span></h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4"/></svg> 待办与提醒 <span class="more">全部 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span></h3>
         <div v-for="(t, i) in todosPg" :key="i" class="todo">
           <div class="ic" :style="{ background: t.bg, color: t.color }">{{ t.icon }}</div>
           <div class="txt">
@@ -46,31 +46,31 @@
 
       <div>
         <div class="card" style="margin-bottom: 14px">
-          <h3>📈 我的商机管道</h3>
+          <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8 M15 7h6v6"/></svg> 我的商机管道</h3>
           <div class="funnel">
             <div class="fr"><div class="lbl">询价</div><div class="track"><div class="fill" :style="{ width: funnel.w1 }">{{ funnel.inquiry }}</div></div></div>
             <div class="fr"><div class="lbl">已报价</div><div class="track"><div class="fill" :style="{ width: funnel.w2 }">{{ funnel.quoted }}</div></div></div>
             <div class="fr"><div class="lbl">谈价中</div><div class="track"><div class="fill" :style="{ width: funnel.w3 }">{{ funnel.talking }}</div></div></div>
             <div class="fr"><div class="lbl">成单</div><div class="track"><div class="fill" :style="{ width: funnel.w4, background: 'var(--green)' }">{{ funnel.won }}</div></div></div>
           </div>
-          <div class="hint">询价 → 成单转化率 {{ stats.rate }}（近 30 天滚动口径，月头不再失真）</div>
+          <div class="hint">询价 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 成单转化率 {{ stats.rate }}（近 30 天滚动口径，月头不再失真）</div>
         </div>
 
         <div class="card">
-          <h3>🎯 本月目标</h3>
+          <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10 M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></svg> 本月目标</h3>
           <div class="hint" style="margin: 0 0 8px">回款目标：{{ monthTarget.toLocaleString() }}（系统管理可调）</div>
           <div class="funnel">
             <div class="fr"><div class="lbl">进度</div><div class="track"><div class="fill" :style="{ width: targetPct + '%' }">{{ targetPct }}%</div></div></div>
           </div>
-          <div class="hint">已回款 {{ monthReceived.toLocaleString() }}，{{ monthReceived >= monthTarget ? '目标达成 🎉' : `还差 ${(monthTarget - monthReceived).toLocaleString()}，加油 💪` }}</div>
+          <div class="hint">已回款 {{ monthReceived.toLocaleString() }}，{{ monthReceived >= monthTarget ? '目标达成' : `还差 ${(monthTarget - monthReceived).toLocaleString()}，加油` }}</div>
         </div>
       </div>
     </div>
 
     <div class="card" style="margin-top: 14px">
       <h3>
-        📋 我的订单状态一览
-        <span class="more" @click="$router.push('/orders')">全部订单 →</span>
+        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 4V2h6v2 M9 10h6 M9 14h6"/></svg> 我的订单状态一览
+        <span class="more" @click="$router.push('/orders')">全部订单 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span>
       </h3>
       <table class="table">
         <thead>

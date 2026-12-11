@@ -6,8 +6,8 @@
         <button class="btn" :class="{ primary: tab === 'customers' }" @click="setTab('customers')">客户</button>
         <button class="btn" :class="{ primary: tab === 'leads' }" @click="setTab('leads')">线索</button>
         <button class="btn" :class="{ primary: tab === 'pipeline' }" @click="setTab('pipeline')">商机管道</button>
-        <button class="btn" @click="$refs.aliInput.click()">📥 阿里询盘导入</button>
-        <button class="btn" @click="$refs.custInput.click()">📥 导入客户</button>
+        <button class="btn" @click="$refs.aliInput.click()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg> 阿里询盘导入</button>
+        <button class="btn" @click="$refs.custInput.click()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg> 导入客户</button>
         <button class="btn" @click="dlTemplate('customers')">模板</button>
         <button class="btn primary" @click="leadVisible = true">＋ 新建线索</button>
         <input ref="custInput" type="file" accept=".xlsx,.xlsm" style="display: none" @change="importCustomers" />
@@ -34,7 +34,7 @@
             <tr v-for="c in customersPg" :key="c.id">
               <td>
                 <b style="color: var(--blue); cursor: pointer" @click="openDetail(c.id)">{{ c.name }}</b>
-                <div v-if="c.name_ar" style="font-size: 10.5px; color: var(--gray)">{{ c.name_ar }}</div>
+                <div v-if="c.name_ar" style="font-size: var(--fs-sm); color: var(--gray)">{{ c.name_ar }}</div>
               </td>
               <td>{{ c.country }}{{ c.city ? ' · ' + c.city : '' }}</td>
               <td>{{ c.whatsapp || c.phone || '—' }}</td>
@@ -73,7 +73,7 @@
           <tbody>
             <tr v-for="l in leadsPg" :key="l.id">
               <td><b>{{ l.contact_name || '—' }}</b></td>
-              <td><span class="badge b-gray">{{ channelText(l.channel) }}</span><div v-if="l.channel_ref" style="font-size:10px;color:var(--muted)">{{ l.channel_ref }}</div></td>
+              <td><span class="badge b-gray">{{ channelText(l.channel) }}</span><div v-if="l.channel_ref" style="font-size:var(--fs-sm);color:var(--muted)">{{ l.channel_ref }}</div></td>
               <td>{{ l.whatsapp || l.phone || '—' }}</td>
               <td>{{ l.country || '—' }}</td>
               <td>{{ l.interest_products || '—' }}</td>
@@ -97,7 +97,7 @@
       <div class="grid g2">
         <div>
           <div class="card" style="margin-bottom: 12px">
-            <h3>📈 商机漏斗</h3>
+            <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8 M15 7h6v6"/></svg> 商机漏斗</h3>
             <div class="funnel">
               <div class="fr"><div class="lbl">询价</div><div class="track"><div class="fill" :style="{ width: fw(1) }">{{ ov.funnel.inquiry }}</div></div></div>
               <div class="fr"><div class="lbl">已报价</div><div class="track"><div class="fill" :style="{ width: fw(2) }">{{ ov.funnel.quoted }}</div></div></div>
@@ -107,19 +107,19 @@
             <div class="hint">数据实时来自报价/订单</div>
           </div>
           <div class="card">
-            <h3>🎯 线索转化</h3>
+            <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10 M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></svg> 线索转化</h3>
             <div class="plan-item"><div class="pct">{{ leadTotal }}</div><div class="info"><div class="t">线索总数</div><div class="s">全部渠道累计</div></div></div>
-            <div class="plan-item"><div class="pct" style="background:var(--green-bg);color:var(--green)">{{ ov.lead_stats.CONVERTED || 0 }}</div><div class="info"><div class="t">已转化客户</div><div class="s">线索 → 客户</div></div></div>
+            <div class="plan-item"><div class="pct" style="background:var(--green-bg);color:var(--green)">{{ ov.lead_stats.CONVERTED || 0 }}</div><div class="info"><div class="t">已转化客户</div><div class="s">线索 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 客户</div></div></div>
             <div class="plan-item"><div class="pct" style="background:var(--yellow-bg);color:var(--yellow)">{{ (ov.lead_stats.NEW || 0) + (ov.lead_stats.CONTACTED || 0) }}</div><div class="info"><div class="t">跟进中</div><div class="s">新线索 + 已联系</div></div></div>
           </div>
         </div>
         <div class="card">
-          <h3>🔔 跟进待办（到期）</h3>
+          <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4"/></svg> 跟进待办（到期）</h3>
           <div v-if="!ov.followup_todos.length" class="hint" style="margin:0">暂无到期跟进</div>
           <div v-for="t in ov.followup_todos" :key="t.id" class="todo">
-            <div class="ic" style="background:var(--yellow-bg);color:var(--yellow)">📅</div>
+            <div class="ic" style="background:var(--yellow-bg);color:var(--yellow)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M4 9h16 M8 3v4 M16 3v4"/></svg></div>
             <div class="txt"><b>{{ t.content }}</b><div class="s">下次跟进：{{ t.next_follow_at }} · {{ t.user_name }}</div></div>
-            <div class="go" @click="t.customer_id && openDetail(t.customer_id)">查看 →</div>
+            <div class="go" @click="t.customer_id && openDetail(t.customer_id)">查看 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></div>
           </div>
         </div>
       </div>
@@ -131,9 +131,9 @@
     <div v-if="detailVisible && detail" class="modal-mask" @click.self="detailVisible = false">
       <div class="modal-box" style="width: 720px; max-height: 86vh; overflow: auto">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">{{ detail.customer.name }}</h3>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">{{ detail.customer.name }}</h3>
           <span v-if="detail.customer.name_ar" style="margin-left: 8px; color: var(--gray)">{{ detail.customer.name_ar }}</span>
-          <button class="btn sm" style="margin-left: auto" @click="detailVisible = false">✕ 关闭</button>
+          <button class="btn sm" style="margin-left: auto" @click="detailVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="qt-strip" style="margin-bottom: 12px">
           <b>资料</b>：{{ detail.customer.country }}{{ detail.customer.city ? ' · ' + detail.customer.city : '' }} ·
@@ -142,25 +142,25 @@
           {{ detail.customer.email || '—' }}<br />
           归属业务员：<b>{{ detail.customer.owner_name || '未分配' }}</b> ·
           币种 {{ detail.customer.currency }} · 付款政策 {{ detail.customer.payment_policy === 'NEW_DEPOSIT' ? '新客定金' : '老客代收' }} ·
-          信用额度 <input v-model.number="detail.customer.credit_limit" type="number" style="width: 84px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" />
-          · 账期 <input v-model.number="detail.customer.credit_days" type="number" min="0" style="width: 56px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /> 天
+          信用额度 <input v-model.number="detail.customer.credit_limit" type="number" style="width: 84px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" />
+          · 账期 <input v-model.number="detail.customer.credit_days" type="number" min="0" style="width: 56px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /> 天
           <button class="btn sm" @click="saveCustCredit">保存</button>
         </div>
 
-        <h3 style="margin: 10px 0 8px; font-size: 13px">🕒 客户 360 时间线（跟进 / 邮件 / 订单 / 收款）</h3>
+        <h3 style="margin: 10px 0 8px; font-size: var(--fs-md)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 8v5 M12 16h.01"/></svg> 客户 360 时间线（跟进 / 邮件 / 订单 / 收款）</h3>
         <div v-if="timeline.length" style="max-height: 220px; overflow: auto; margin-bottom: 10px">
           <div v-for="(e, i) in timeline" :key="i" style="display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px dashed #EEF2F7">
             <span class="badge" :class="tlCls(e.type)" style="flex: 0 0 auto">{{ tlText(e.type) }}</span>
             <div style="flex: 1">
-              <div style="font-size: 12px"><b>{{ e.title }}</b><span v-if="e.user" style="color: var(--muted); font-size: 11px"> · {{ e.user }}</span></div>
-              <div v-if="e.detail" style="font-size: 11px; color: var(--muted)">{{ e.detail }}</div>
+              <div style="font-size: var(--fs-sm)"><b>{{ e.title }}</b><span v-if="e.user" style="color: var(--muted); font-size: var(--fs-sm)"> · {{ e.user }}</span></div>
+              <div v-if="e.detail" style="font-size: var(--fs-sm); color: var(--muted)">{{ e.detail }}</div>
             </div>
-            <div style="font-size: 10.5px; color: var(--muted); flex: 0 0 auto">{{ (e.time || '').slice(5, 16).replace('T', ' ') }}</div>
+            <div style="font-size: var(--fs-sm); color: var(--muted); flex: 0 0 auto">{{ (e.time || '').slice(5, 16).replace('T', ' ') }}</div>
           </div>
         </div>
         <div v-else class="hint" style="margin: 0 0 10px">暂无动态</div>
 
-        <h3 style="margin: 10px 0 8px; font-size: 13px">联系人（{{ detail.contacts.length }}）<span class="more" @click="contactVisible = true">＋ 添加</span></h3>
+        <h3 style="margin: 10px 0 8px; font-size: var(--fs-md)">联系人（{{ detail.contacts.length }}）<span class="more" @click="contactVisible = true">＋ 添加</span></h3>
         <table class="table" v-if="detail.contacts.length">
           <thead><tr><th>姓名</th><th>职位</th><th>电话</th><th>WhatsApp</th><th>邮箱</th><th></th></tr></thead>
           <tbody>
@@ -176,7 +176,7 @@
         </table>
         <div v-else class="hint" style="margin: 0 0 10px">暂无联系人</div>
 
-        <h3 style="margin: 10px 0 8px; font-size: 13px">📮 邮件往来 <span class="more"><button class="btn sm" @click="openPortal('create')">🔑 门户账号</button> <button class="btn sm" @click="openPortal('reset')">🔄 重置密码</button> <button class="btn sm" @click="openMail">✉ 发邮件</button></span></h3>
+        <h3 style="margin: 10px 0 8px; font-size: var(--fs-md)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H4z M4 16v5h16v-5 M8 8h8 M8 12h8"/></svg> 邮件往来 <span class="more"><button class="btn sm" @click="openPortal('create')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7a4 4 0 1 1-3.5 6L3 21v-3l2-2v-2l2-2h2l1.5-1.5A4 4 0 0 1 15 7"/></svg> 门户账号</button> <button class="btn sm" @click="openPortal('reset')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3 M20 4v7h-7"/></svg> 重置密码</button> <button class="btn sm" @click="openMail"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 8v5 M12 16h.01"/></svg> 发邮件</button></span></h3>
         <table class="table" v-if="detail.mails?.length" style="margin-bottom: 10px">
           <thead><tr><th>方向</th><th>主题</th><th>对方</th><th>时间</th></tr></thead>
           <tbody>
@@ -190,14 +190,14 @@
         </table>
         <div v-else class="hint" style="margin: 0 0 10px">暂无邮件（系统管理配置邮箱后可收发归档）</div>
 
-        <h3 style="margin: 10px 0 8px; font-size: 13px">跟进记录 <span class="more" @click="followVisible = true">＋ 记跟进</span></h3>
+        <h3 style="margin: 10px 0 8px; font-size: var(--fs-md)">跟进记录 <span class="more" @click="followVisible = true">＋ 记跟进</span></h3>
         <div v-if="!detail.followups.length" class="hint" style="margin: 0 0 10px">暂无跟进</div>
         <div v-for="f in detail.followups" :key="f.id" class="tl-item">
           <div class="when">{{ f.created_at.slice(5, 10) }}</div>
           <div class="what"><b>{{ ftypeText(f.ftype) }}</b> · {{ f.content }}<span v-if="f.next_follow_at" style="color:var(--yellow)">（下次跟进 {{ f.next_follow_at }}）</span></div>
         </div>
 
-        <h3 style="margin: 12px 0 8px; font-size: 13px">报价历史（{{ detail.quotes.length }}）</h3>
+        <h3 style="margin: 12px 0 8px; font-size: var(--fs-md)">报价历史（{{ detail.quotes.length }}）</h3>
         <table class="table" v-if="detail.quotes.length">
           <thead><tr><th>报价单号</th><th class="num">金额</th><th>状态</th><th>日期</th><th></th></tr></thead>
           <tbody>
@@ -218,8 +218,8 @@
     <div v-if="leadVisible" class="modal-mask" @click.self="leadVisible = false">
       <div class="modal-box" style="width: 520px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">新建线索</h3>
-          <button class="btn sm" style="margin-left: auto" @click="leadVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">新建线索</h3>
+          <button class="btn sm" style="margin-left: auto" @click="leadVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field"><label>联系人</label><input v-model="leadForm.contact_name" /></div>
@@ -251,7 +251,7 @@
         </div>
         <div class="field" style="margin-top: 10px"><label>意向产品</label><input v-model="leadForm.interest_products" placeholder="型号/品类，逗号分隔" /></div>
         <div class="field" style="margin-top: 10px"><label>备注</label><input v-model="leadForm.note" /></div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="leadVisible = false">取消</button>
           <button class="btn primary" @click="saveLead">创建线索</button>
         </div>
@@ -262,8 +262,8 @@
     <div v-if="mailVisible" class="modal-mask" @click.self="mailVisible = false">
       <div class="modal-box" style="width: 520px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">发邮件</h3>
-          <button class="btn sm" style="margin-left: auto" @click="mailVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">发邮件</h3>
+          <button class="btn sm" style="margin-left: auto" @click="mailVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field"><label>收件人</label><input v-model="mailForm.to" /></div>
@@ -271,7 +271,7 @@
         </div>
         <div class="field" style="margin-top: 10px"><label>主题</label><input v-model="mailForm.subject" /></div>
         <div class="field" style="margin-top: 10px"><label>正文</label><textarea v-model="mailForm.body" class="tpl" style="height: 140px"></textarea></div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="mailVisible = false">取消</button>
           <button class="btn primary" @click="doSendMail">发送并归档</button>
         </div>
@@ -282,8 +282,8 @@
     <div v-if="portalVisible" class="modal-mask" @click.self="portalVisible = false">
       <div class="modal-box" style="width: 460px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">{{ portalMode === 'create' ? '🔑 开通门户账号' : '🔄 重置门户密码' }}</h3>
-          <button class="btn sm" style="margin-left: auto" @click="portalVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7a4 4 0 1 1-3.5 6L3 21v-3l2-2v-2l2-2h2l1.5-1.5A4 4 0 0 1 15 7"/></svg>{{ portalMode === 'create' ? '开通门户账号' : '重置门户密码' }}</h3>
+          <button class="btn sm" style="margin-left: auto" @click="portalVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="field"><label>登录名</label><input v-model="portalForm.username" :placeholder="portalMode === 'create' ? '留空自动生成（cust + 编号）' : '留空保持原登录名不变'" /></div>
         <div class="form-row" style="margin-top: 10px">
@@ -291,7 +291,7 @@
           <div class="field"><label>确认密码</label><input v-model="portalForm.password2" type="text" placeholder="再输一次" /></div>
         </div>
         <div class="hint" style="margin-top: 8px">客户登录 {{ location }}/portal 可自助查单、下载单据与对账 · 登录信息可一键复制发给客户</div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="portalVisible = false">取消</button>
           <button class="btn primary" @click="doPortal">{{ portalMode === 'create' ? '开通账号' : '重置密码' }}</button>
         </div>
@@ -302,8 +302,8 @@
     <div v-if="contactVisible" class="modal-mask" @click.self="contactVisible = false">
       <div class="modal-box" style="width: 440px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">添加联系人</h3>
-          <button class="btn sm" style="margin-left: auto" @click="contactVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">添加联系人</h3>
+          <button class="btn sm" style="margin-left: auto" @click="contactVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field"><label>姓名</label><input v-model="ctForm.name" /></div>
@@ -314,7 +314,7 @@
           <div class="field"><label>WhatsApp</label><input v-model="ctForm.whatsapp" /></div>
         </div>
         <div class="field" style="margin-top: 10px"><label>邮箱</label><input v-model="ctForm.email" /></div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="contactVisible = false">取消</button>
           <button class="btn primary" @click="saveContact">保存</button>
         </div>
@@ -325,8 +325,8 @@
     <div v-if="followVisible" class="modal-mask" @click.self="followVisible = false">
       <div class="modal-box" style="width: 440px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">记跟进</h3>
-          <button class="btn sm" style="margin-left: auto" @click="followVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">记跟进</h3>
+          <button class="btn sm" style="margin-left: auto" @click="followVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field">
@@ -339,7 +339,7 @@
           <div class="field"><label>下次跟进日期</label><input v-model="fuForm.next_follow_at" type="date" /></div>
         </div>
         <div class="field" style="margin-top: 10px"><label>内容</label><input v-model="fuForm.content" placeholder="如：客户确认型号，等定金" /></div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="followVisible = false">取消</button>
           <button class="btn primary" @click="saveFollow">保存</button>
         </div>

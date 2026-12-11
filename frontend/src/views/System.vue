@@ -54,7 +54,7 @@
           <div class="field"><label>催代收（出运 N 天）</label><input v-model="settings.remind_days_collection" type="number" /></div>
           <div class="field"><label>报价回访（发出 N 天）</label><input v-model="settings.remind_days_quote" type="number" /></div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 10px; align-items: center">
+        <div style="display: flex; gap: var(--space-2); margin-top: 10px; align-items: center">
           <button class="btn" @click="runReminders">⏰ 立即执行催办检查</button>
           <div class="hint" style="margin: 0">催办任务每小时自动运行（站内 + 飞书），同一天同一提醒只发一次</div>
         </div>
@@ -74,13 +74,13 @@
         <!-- 电子签章 -->
         <div style="display: flex; gap: 14px; align-items: center; margin: 12px 0">
           <div>
-            <div style="font-size: 11px; color: var(--muted); margin-bottom: 6px">电子签章（自动盖在报价单/PI/装箱单右下角）</div>
+            <div style="font-size: var(--fs-sm); color: var(--muted); margin-bottom: 6px">电子签章（自动盖在报价单/PI/装箱单右下角）</div>
             <div style="display: flex; gap: 10px; align-items: center">
-              <img v-if="sealUrl" :src="sealUrl" style="width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px" />
-              <div v-else style="width: 72px; height: 72px; border: 1px dashed var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px">未上传</div>
+              <img v-if="sealUrl" :src="sealUrl" style="width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--line); border-radius: var(--radius-md)" />
+              <div v-else style="width: 72px; height: 72px; border: 1px dashed var(--line); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: var(--fs-sm)">未上传</div>
               <button class="btn sm" @click="$refs.sealInput.click()">上传签章图</button>
               <input ref="sealInput" type="file" accept="image/png,image/jpeg" style="display: none" @change="uploadSeal" />
-              <label style="font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px">
+              <label style="font-size: var(--fs-sm); color: var(--muted); display: flex; align-items: center; gap: var(--space-1)">
                 <input type="checkbox" v-model="settings.seal_enabled" true-value="1" false-value="0" /> 启用盖章
               </label>
             </div>
@@ -92,7 +92,7 @@
           <input v-model="settings.feishu_webhook_url" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/…" />
         </div>
         <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line)">
-          <div style="font-size: 13px; margin-bottom: 10px">单证模板配置（留空＝沿用出厂版式）</div>
+          <div style="font-size: var(--fs-md); margin-bottom: 10px">单证模板配置（留空＝沿用出厂版式）</div>
           <div class="form-row">
             <div class="field"><label>公司地址（单据抬头第二行）</label><input v-model="settings.company_address" /></div>
             <div class="field"><label>公司网址</label><input v-model="settings.company_website" /></div>
@@ -114,10 +114,10 @@
 
     <div class="card" style="margin-top: 12px">
       <h3>
-        📮 邮箱配置（邮件收发归档）
+        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H4z M4 16v5h16v-5 M8 8h8 M8 12h8"/></svg> 邮箱配置（邮件收发归档）
         <span class="more">
-          <button class="btn sm" @click="testMail">🔌 测试连接</button>
-          <button class="btn sm" @click="syncMail">📥 同步收件箱</button>
+          <button class="btn sm" @click="testMail"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6 M15 3v6 M7 9h10v3a5 5 0 0 1-10 0z M12 17v4"/></svg> 测试连接</button>
+          <button class="btn sm" @click="syncMail"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg> 同步收件箱</button>
           <button class="btn sm primary" @click="saveMail">保存邮箱配置</button>
         </span>
       </h3>
@@ -142,14 +142,14 @@
 
     <div class="grid g2" style="margin-top: 12px; align-items: start">
       <div class="card">
-        <h3>🎨 品牌设置（左上角） <span class="more"><button class="btn sm primary" @click="saveBrand">保存</button></span></h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.5-3.3 2 2 0 0 1 1.5-3.2H19a2 2 0 0 0 2-2 9 9 0 0 0-9-6.5 M7.5 11h.01 M10 7.5h.01 M14.5 7.5h.01 M17 11h.01"/></svg> 品牌设置（左上角） <span class="more"><button class="btn sm primary" @click="saveBrand">保存</button></span></h3>
         <div class="form-row">
           <div class="field"><label>系统名称</label><input v-model="brandForm.brand_name" placeholder="Hanpei ERP" /></div>
           <div class="field"><label>副标题</label><input v-model="brandForm.brand_sub" placeholder="汽配外贸管理系统" /></div>
         </div>
-        <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px">
-          <img v-if="brandPreview" :src="brandPreview" style="width: 52px; height: 52px; border-radius: 12px; object-fit: contain; border: 1px solid var(--line)" />
-          <div v-else style="width: 52px; height: 52px; border: 1px dashed var(--line); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px">LOGO</div>
+        <div style="display: flex; gap: var(--space-3); align-items: center; margin-top: 10px">
+          <img v-if="brandPreview" :src="brandPreview" style="width: 52px; height: 52px; border-radius: var(--radius-lg); object-fit: contain; border: 1px solid var(--line)" />
+          <div v-else style="width: 52px; height: 52px; border: 1px dashed var(--line); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: var(--fs-sm)">LOGO</div>
           <button class="btn sm" @click="$refs.logoInput.click()">上传 LOGO</button>
           <input ref="logoInput" type="file" accept="image/*" style="display: none" @change="pickLogo" />
           <div class="hint" style="margin: 0">名称与 LOGO 实时应用于左上角品牌区与登录页</div>
@@ -157,7 +157,7 @@
       </div>
 
       <div class="card">
-        <h3>🔐 角色权限 <span class="more"><button class="btn sm primary" @click="savePerms">保存权限</button></span></h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 8v5 M12 16h.01"/></svg> 角色权限 <span class="more"><button class="btn sm primary" @click="savePerms">保存权限</button></span></h3>
         <table class="table">
           <thead><tr><th>角色</th><th>查看成本/利润</th><th>查看全部数据</th></tr></thead>
           <tbody>
@@ -175,7 +175,7 @@
     <div class="card" style="margin-top: 12px">
       <h3>
         操作日志与通知
-        <span class="more"><button class="btn sm" @click="testNotify">🔔 测试推送</button></span>
+        <span class="more"><button class="btn sm" @click="testNotify"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4"/></svg> 测试推送</button></span>
       </h3>
       <div class="grid g2">
         <div>
@@ -200,7 +200,7 @@
           <div class="table-scroll-sm">
           <div v-if="!notes.length" class="hint" style="margin: 0">暂无通知</div>
           <div v-for="n in notesPg" :key="n.id" class="todo">
-            <div class="ic" :style="n.channel === 'FEISHU' ? 'background:var(--green-bg);color:var(--green)' : 'background:var(--blue-light);color:var(--blue)'">{{ n.channel === 'FEISHU' ? '🐦' : '🔔' }}</div>
+            <div class="ic" :style="n.channel === 'FEISHU' ? 'background:var(--green-bg);color:var(--green)' : 'background:var(--blue-light);color:var(--blue)'"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4"/></svg></div>
             <div class="txt"><b>{{ n.title }}</b><div class="s">{{ n.content }} · {{ n.created_at.slice(5, 16).replace('T', ' ') }}</div></div>
           </div>
           </div>
@@ -212,7 +212,7 @@
 
     <div class="card" style="margin-top: 12px">
       <h3>
-        💾 数据备份
+        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l2 2v16H5z M8 3v6h8V3 M8 21v-7h8v7"/></svg> 数据备份
         <span class="more">
           <button class="btn sm primary" @click="doBackup">立即备份</button>
         </span>
@@ -238,8 +238,8 @@
     <div v-if="userVisible" class="modal-mask" @click.self="userVisible = false">
       <div class="modal-box" style="width: 420px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">新增用户</h3>
-          <button class="btn sm" style="margin-left: auto" @click="userVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">新增用户</h3>
+          <button class="btn sm" style="margin-left: auto" @click="userVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field"><label>账号</label><input v-model="uForm.username" /></div>
@@ -252,7 +252,7 @@
           </div>
           <div class="field"><label>初始密码</label><input v-model="uForm.password" placeholder="默认 123456" /></div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="userVisible = false">取消</button>
           <button class="btn primary" @click="saveUser">创建</button>
         </div>
@@ -260,7 +260,7 @@
     </div>
 
     <div class="card" style="margin-top: 12px">
-      <h3>💰 客户规则价 <span class="more">报价取价：规则价 &gt; 历史价 &gt; 标准价</span></h3>
+      <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v14H5a2 2 0 0 1-2-2z M16 11h4v4h-4a2 2 0 0 1 0-4"/></svg> 客户规则价 <span class="more">报价取价：规则价 &gt; 历史价 &gt; 标准价</span></h3>
       <div class="form-row">
         <div class="field"><label>规则名称</label><input v-model="ruleForm.name" placeholder="如：Alnoor 水泵协议价" /></div>
         <div class="field"><label>客户（留空＝所有客户）</label>

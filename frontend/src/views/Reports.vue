@@ -10,7 +10,7 @@
     </div>
 
     <!-- 顶部紧凑汇总 -->
-    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center">
+    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: 12px; align-items: center">
       <span class="badge b-blue">订单 {{ sales.total_orders }}</span>
       <span class="badge b-blue">销售 {{ sales.total_amount?.toLocaleString() }}</span>
       <span class="badge b-green">回款 {{ sales.total_received?.toLocaleString() }}</span>
@@ -22,8 +22,8 @@
     <!-- 四分析单屏仪表盘 -->
     <div class="grid g2" style="align-items: start">
       <div class="card">
-        <h3>📊 月度销售</h3>
-        <table class="table" style="font-size: 12px">
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/></svg> 月度销售</h3>
+        <table class="table" style="font-size: var(--fs-sm)">
           <thead><tr><th style="padding:7px 10px">月份</th><th class="num" style="padding:7px 10px">订单</th><th class="num" style="padding:7px 10px">销售额</th><th class="num" style="padding:7px 10px">回款</th><th style="padding:7px 10px">回款率</th></tr></thead>
           <tbody>
             <tr v-for="m in sales.monthly" :key="m.month">
@@ -41,8 +41,8 @@
       </div>
 
       <div class="card">
-        <h3>🏆 TOP 客户</h3>
-        <table class="table" style="font-size: 12px">
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z M7 5H4v2a3 3 0 0 0 3 3 M17 5h3v2a3 3 0 0 1-3 3 M12 14v4 M9 21h6 M10 18h4"/></svg> TOP 客户</h3>
+        <table class="table" style="font-size: var(--fs-sm)">
           <thead><tr><th style="padding:7px 10px">客户</th><th class="num" style="padding:7px 10px">订单</th><th class="num" style="padding:7px 10px">销售额</th><th class="num" style="padding:7px 10px">回款</th></tr></thead>
           <tbody>
             <tr v-for="c in sales.top_customers" :key="c.customer">
@@ -57,8 +57,8 @@
       </div>
 
       <div class="card">
-        <h3>🔥 畅销产品 TOP 10</h3>
-        <table class="table" style="font-size: 12px">
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.5 0-3.5-2-5.5-3-8.5-1 2-2.5 2.5-3 1.5-.5-1.5 0-3-1-5-1 3-4 5-4 9 0 1 .5 2 .5 2C6 13 5 12 5 10c-1.5 2-2 4-2 6 0 3.5 3 6 9 6"/></svg> 畅销产品 TOP 10</h3>
+        <table class="table" style="font-size: var(--fs-sm)">
           <thead><tr><th style="padding:7px 10px">产品（OE / 品名）</th><th class="num" style="padding:7px 10px">销量</th><th class="num" style="padding:7px 10px">销售额</th><th style="padding:7px 10px">占比</th></tr></thead>
           <tbody>
             <tr v-for="p in productReport.top_products?.slice(0, 10)" :key="p.item">
@@ -75,8 +75,8 @@
       </div>
 
       <div class="card">
-        <h3>📣 渠道转化</h3>
-        <table class="table" style="font-size: 12px">
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 8v5 M12 16h.01"/></svg> 渠道转化</h3>
+        <table class="table" style="font-size: var(--fs-sm)">
           <thead><tr><th style="padding:7px 10px">渠道</th><th class="num" style="padding:7px 10px">线索</th><th class="num" style="padding:7px 10px">转化</th><th style="padding:7px 10px">转化率</th></tr></thead>
           <tbody>
             <tr v-for="c in channelReport.channels" :key="c.channel">
@@ -94,9 +94,9 @@
       </div>
 
       <div class="card" style="grid-column: span 2">
-        <h3>💰 订单利润明细 <span class="more">成本来自采购实际成本；未归集显示"待归集"</span></h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v14H5a2 2 0 0 1-2-2z M16 11h4v4h-4a2 2 0 0 1 0-4"/></svg> 订单利润明细 <span class="more">成本来自采购实际成本；未归集显示"待归集"</span></h3>
         <div class="table-scroll" style="height: 380px">
-        <table class="table" style="font-size: 12px">
+        <table class="table" style="font-size: var(--fs-sm)">
           <thead><tr><th style="padding:7px 10px">订单号</th><th style="padding:7px 10px">客户</th><th class="num" style="padding:7px 10px">销售额</th><th class="num" style="padding:7px 10px">成本</th><th class="num" style="padding:7px 10px">运费/其他</th><th class="num" style="padding:7px 10px">毛利</th><th class="num" style="padding:7px 10px">净利</th><th class="num" style="padding:7px 10px">毛利率</th><th style="padding:7px 10px">状态</th></tr></thead>
           <tbody>
             <tr v-for="p in paged(profitReport.rows, 'profit')" :key="p.order_no">
@@ -123,15 +123,15 @@
       <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px">
         <div v-for="(v, k) in aging.buckets || {}" :key="k" class="stat" style="flex: 1; min-width: 128px; padding: 10px 12px">
           <div class="label">{{ k }}</div>
-          <div class="value" :style="k === '90+' && v.count ? 'color: var(--red)' : ''" style="font-size: 15px">{{ v.count }} 单 · {{ v.amount.toLocaleString() }}</div>
+          <div class="value" :style="k === '90+' && v.count ? 'color: var(--red)' : ''" style="font-size: var(--fs-lg)">{{ v.count }} 单 · {{ v.amount.toLocaleString() }}</div>
         </div>
         <div class="stat" style="flex: 1; min-width: 128px; padding: 10px 12px">
           <div class="label">未收合计</div>
-          <div class="value" style="font-size: 15px; color: var(--blue)">{{ (aging.total_unpaid || 0).toLocaleString() }}</div>
+          <div class="value" style="font-size: var(--fs-lg); color: var(--blue)">{{ (aging.total_unpaid || 0).toLocaleString() }}</div>
         </div>
       </div>
       <div class="table-scroll" style="max-height: 380px">
-        <table class="table" style="font-size: 12px">
+        <table class="table" style="font-size: var(--fs-sm)">
           <thead><tr><th>订单号</th><th>客户</th><th>业务员</th><th>币种</th><th class="num">未收</th><th>到期日</th><th>口径</th><th class="num">账龄天数</th><th>分桶</th></tr></thead>
           <tbody>
             <tr v-for="r in paged(aging.rows || [], 'aging')" :key="r.order_no" :style="r.bucket === '90+' ? 'background:#FEF2F2' : ''">
@@ -156,8 +156,8 @@
     <!-- 业绩排行 + 经营健康 -->
     <div class="grid g2" style="align-items: start; margin-bottom: 12px">
       <div class="card" style="max-height: 500px; overflow-y: auto">
-        <h3>🏆 业务员业绩排行（近回款口径）</h3>
-        <table class="table" style="font-size: 12px">
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z M7 5H4v2a3 3 0 0 0 3 3 M17 5h3v2a3 3 0 0 1-3 3 M12 14v4 M9 21h6 M10 18h4"/></svg> 业务员业绩排行（近回款口径）</h3>
+        <table class="table" style="font-size: var(--fs-sm)">
           <thead><tr><th>业务员</th><th class="num">回款</th><th>目标</th><th>完成度</th></tr></thead>
           <tbody>
             <tr v-for="o in rankRows" :key="o.owner_name">
@@ -165,7 +165,7 @@
               <td class="num">{{ o.received.toLocaleString() }}</td>
               <td>
                 <input v-model.number="targets[o.owner_name]" type="number" placeholder="月目标"
-                  style="width: 90px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" @change="saveTargets" />
+                  style="width: 90px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" @change="saveTargets" />
               </td>
               <td>
                 <div class="funnel" style="margin: 0">
@@ -184,18 +184,18 @@
       </div>
 
       <div class="card" style="max-height: 500px; overflow-y: auto">
-        <h3>🩺 经营健康（流失预警 / 毛利 / 补货）</h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 8v5 M12 16h.01"/></svg> 经营健康（流失预警 / 毛利 / 补货）</h3>
         <div v-if="health.lost_customers?.length">
-          <b style="font-size: 12px; color: var(--red)">⚠ 90 天未复购客户</b>
+          <b style="font-size: var(--fs-sm); color: var(--red)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20z M12 9v5 M12 18h.01"/></svg> 90 天未复购客户</b>
           <div v-for="c in health.lost_customers" :key="c.name" class="todo" style="padding: 4px 0">
-            <div class="ic" style="background: var(--red-bg); color: var(--red)">⚠</div>
+            <div class="ic" style="background: var(--red-bg); color: var(--red)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20z M12 9v5 M12 18h.01"/></svg></div>
             <div class="txt"><b>{{ c.name }}</b><div class="s">末次下单 {{ c.last_order }} · 累计 {{ c.count }} 单 / {{ c.total.toLocaleString() }}</div></div>
           </div>
         </div>
-        <div v-else class="hint" style="margin: 0 0 10px">✓ 暂无流失预警客户</div>
+        <div v-else class="hint" style="margin: 0 0 10px"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 暂无流失预警客户</div>
         <div v-if="health.replenish?.length" style="margin-top: 10px">
-          <b style="font-size: 12px; color: var(--yellow)">📦 补货建议（低于安全库存）</b>
-          <table class="table" style="font-size: 12px">
+          <b style="font-size: var(--fs-sm); color: var(--yellow)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z M3 7.5 12 12l9-4.5 M12 12v9"/></svg> 补货建议（低于安全库存）</b>
+          <table class="table" style="font-size: var(--fs-sm)">
             <thead><tr><th>产品</th><th class="num">库存</th><th class="num">安全线</th><th class="num">建议补</th></tr></thead>
             <tbody>
               <tr v-for="r in health.replenish" :key="r.code">
@@ -207,10 +207,10 @@
             </tbody>
           </table>
         </div>
-        <div v-if="health.top_margin?.length" style="margin-top: 10px; font-size: 12px">
-          <b>🔥 毛利 TOP</b>
+        <div v-if="health.top_margin?.length" style="margin-top: 10px; font-size: var(--fs-sm)">
+          <b><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.5 0-3.5-2-5.5-3-8.5-1 2-2.5 2.5-3 1.5-.5-1.5 0-3-1-5-1 3-4 5-4 9 0 1 .5 2 .5 2C6 13 5 12 5 10c-1.5 2-2 4-2 6 0 3.5 3 6 9 6"/></svg> 毛利 TOP</b>
           <span v-for="t in health.top_margin" :key="t.oe" class="tag-pill">{{ t.oe }} {{ t.margin }}%</span>
-          <b style="margin-left: 10px">💧 毛利洼地</b>
+          <b style="margin-left: 10px"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 8v5 M12 16h.01"/></svg> 毛利洼地</b>
           <span v-for="t in health.low_margin" :key="'l' + t.oe" class="tag-pill" style="background: var(--red-bg); color: var(--red)">{{ t.oe }} {{ t.margin }}%</span>
         </div>
       </div>

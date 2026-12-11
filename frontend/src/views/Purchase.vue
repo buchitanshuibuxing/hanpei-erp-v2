@@ -63,8 +63,8 @@
     </div>
     <!-- 采购退货 -->
     <div class="card" style="margin-top: 12px">
-      <h3>📦 采购退货 <span class="more"><button class="btn primary sm" @click="openNewRet">＋ 新建退货单</button></span></h3>
-      <table class="table" style="font-size: 12px">
+      <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z M3 7.5 12 12l9-4.5 M12 12v9"/></svg> 采购退货 <span class="more"><button class="btn primary sm" @click="openNewRet">＋ 新建退货单</button></span></h3>
+      <table class="table" style="font-size: var(--fs-sm)">
         <thead><tr><th>退货单号</th><th>供应商</th><th>仓库</th><th>关联采购单</th><th class="num">退货金额</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
         <tbody>
           <tr v-for="r in retsPg" :key="r.id">
@@ -84,15 +84,15 @@
         </tbody>
       </table>
       <Pager :total="rets.length" :page="rtPage" :size="10" @update:page="rtPage = $event" />
-      <div class="hint">流程：建退货单（可关联采购单自动带明细）→ 确认出库（库存扣减 + OUT_RETURN 流水）→ 自动生成退款付款单进入付款审批流</div>
+      <div class="hint">流程：建退货单（可关联采购单自动带明细）<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 确认出库（库存扣减 + OUT_RETURN 流水）<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 自动生成退款付款单进入付款审批流</div>
     </div>
 
     <!-- 新建/查看退货单 -->
     <div v-if="retVisible" class="modal-mask" @click.self="retVisible = false">
       <div class="modal-box" style="width: 760px; max-height: 86vh; overflow-y: auto">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">{{ retForm.id ? '📦 退货单 ' + retForm.return_no : '📦 新建采购退货单' }}</h3>
-          <button class="btn sm" style="margin-left: auto" @click="retVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z M3 7.5 12 12l9-4.5 M12 12v9"/></svg>{{ retForm.id ? '退货单 ' + retForm.return_no : '新建采购退货单' }}</h3>
+          <button class="btn sm" style="margin-left: auto" @click="retVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <template v-if="!retForm.id">
           <div class="form-row">
@@ -114,29 +114,29 @@
           </div>
           <div v-if="!retForm.purchase_order_id" style="margin-top: 10px">
             <div style="display: flex; align-items: center; margin-bottom: 6px">
-              <b style="font-size: 12px">退货明细</b>
+              <b style="font-size: var(--fs-sm)">退货明细</b>
               <button class="btn sm" style="margin-left: auto" @click="retForm.items.push({ product_id: retProducts[0]?.id, qty: 1, price: 0 })">＋ 加一行</button>
             </div>
-            <table class="table" style="font-size: 12px">
+            <table class="table" style="font-size: var(--fs-sm)">
               <thead><tr><th>产品</th><th class="num">数量</th><th class="num">单价</th><th></th></tr></thead>
               <tbody>
                 <tr v-for="(it, i) in retForm.items" :key="i">
                   <td><select v-model="it.product_id" style="width: 100%"><option v-for="p in retProducts" :key="p.id" :value="p.id">{{ p.code }} {{ p.name_cn }}</option></select></td>
-                  <td class="num"><input v-model.number="it.qty" type="number" style="width: 76px; text-align: right; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-                  <td class="num"><input v-model.number="it.price" type="number" step="0.01" style="width: 88px; text-align: right; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-                  <td style="cursor: pointer" @click="retForm.items.splice(i, 1)">✕</td>
+                  <td class="num"><input v-model.number="it.qty" type="number" style="width: 76px; text-align: right; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+                  <td class="num"><input v-model.number="it.price" type="number" step="0.01" style="width: 88px; text-align: right; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+                  <td style="cursor: pointer" @click="retForm.items.splice(i, 1)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+          <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
             <button class="btn" @click="retVisible = false">取消</button>
             <button class="btn primary" @click="createRet">创建退货单</button>
           </div>
         </template>
         <template v-else>
           <div class="hint" style="margin: 0 0 8px">{{ retForm.supplier }} · {{ retForm.warehouse }} · {{ retForm.status_text }} · 合计 {{ Number(retForm.amount).toFixed(2) }}</div>
-          <table class="table" style="font-size: 12px">
+          <table class="table" style="font-size: var(--fs-sm)">
             <thead><tr><th>品名</th><th class="num">数量</th><th class="num">单价</th><th class="num">金额</th></tr></thead>
             <tbody>
               <tr v-for="it in retForm.items" :key="it.id">
@@ -147,7 +147,7 @@
               </tr>
             </tbody>
           </table>
-          <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+          <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
             <button class="btn" @click="retVisible = false">关闭</button>
             <button v-if="retForm.status === 'DRAFT'" class="btn primary" @click="confirmRet()">确认出库（生成退款付款单）</button>
           </div>
@@ -161,8 +161,8 @@
     <div v-if="createVisible" class="modal-mask" @click.self="createVisible = false">
       <div class="modal-box" style="width: 620px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">新建采购单</h3>
-          <button class="btn sm" style="margin-left: auto" @click="createVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">新建采购单</h3>
+          <button class="btn sm" style="margin-left: auto" @click="createVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field">
@@ -188,13 +188,13 @@
             <tr v-for="(it, i) in poForm.items" :key="i">
               <td style="font-family: Consolas, monospace">{{ it.oe_no }}</td>
               <td>{{ it.name_snapshot }}</td>
-              <td class="num"><input v-model.number="it.qty" type="number" style="width: 70px; text-align: right; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-              <td class="num"><input v-model.number="it.price" type="number" step="0.01" style="width: 80px; text-align: right; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-              <td style="cursor: pointer" @click="poForm.items.splice(i, 1)">✕</td>
+              <td class="num"><input v-model.number="it.qty" type="number" style="width: 70px; text-align: right; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+              <td class="num"><input v-model.number="it.price" type="number" step="0.01" style="width: 80px; text-align: right; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+              <td style="cursor: pointer" @click="poForm.items.splice(i, 1)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg></td>
             </tr>
           </tbody>
         </table>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="createVisible = false">取消</button>
           <button class="btn primary" @click="savePo">创建采购单</button>
         </div>
@@ -205,8 +205,8 @@
     <div v-if="recvVisible && recvPo" class="modal-mask" @click.self="recvVisible = false">
       <div class="modal-box" style="width: 520px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">到货入库 · {{ recvPo.po_no }}</h3>
-          <button class="btn sm" style="margin-left: auto" @click="recvVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">到货入库 · {{ recvPo.po_no }}</h3>
+          <button class="btn sm" style="margin-left: auto" @click="recvVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <table class="table">
           <thead><tr><th>OE 号</th><th>品名</th><th class="num">采购数量</th><th class="num">本次到货</th></tr></thead>
@@ -215,11 +215,11 @@
               <td style="font-family: Consolas, monospace">{{ it.oe_no }}</td>
               <td>{{ it.name_snapshot }}</td>
               <td class="num">{{ it.qty }}（已到 {{ it.qty_received }}）</td>
-              <td class="num"><input v-model.number="recvQtys[it.id]" type="number" min="0" style="width: 72px; text-align: right; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
+              <td class="num"><input v-model.number="recvQtys[it.id]" type="number" min="0" style="width: 72px; text-align: right; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
             </tr>
           </tbody>
         </table>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="recvVisible = false">取消</button>
           <button class="btn primary" @click="submitReceive">确认入库</button>
         </div>
@@ -230,15 +230,15 @@
     <div v-if="supVisible" class="modal-mask" @click.self="supVisible = false">
       <div class="modal-box" style="width: 420px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">新增供应商</h3>
-          <button class="btn sm" style="margin-left: auto" @click="supVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">新增供应商</h3>
+          <button class="btn sm" style="margin-left: auto" @click="supVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="field"><label>名称</label><input v-model="supForm.name" /></div>
         <div class="form-row" style="margin-top: 10px">
           <div class="field"><label>联系人</label><input v-model="supForm.contact_name" /></div>
           <div class="field"><label>电话</label><input v-model="supForm.phone" /></div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="supVisible = false">取消</button>
           <button class="btn primary" @click="saveSup">保存</button>
         </div>

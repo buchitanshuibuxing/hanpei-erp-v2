@@ -110,7 +110,7 @@
     <!-- 提成 -->
     <div v-if="tab === 'commission'">
       <div class="card" style="margin-bottom: 12px">
-        <h3>👤 按业务员汇总（回款 × {{ (commission.rate * 100).toFixed(2) }}%）</h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg> 按业务员汇总（回款 × {{ (commission.rate * 100).toFixed(2) }}%）</h3>
         <table class="table">
           <thead><tr><th>业务员</th><th class="num">订单数</th><th class="num">回款合计</th><th class="num">提成合计</th><th class="num">已发放</th><th class="num">未发放</th></tr></thead>
           <tbody>
@@ -186,15 +186,15 @@
           </tbody>
         </table>
         <Pager :total="claims.length" :page="pg.claims" :size="10" @update:page="pg.claims = $event" />
-        <div class="hint">类型：退货（退款）/ 补货 / 索赔 · 状态流转：处理中 → 已解决 / 已拒 · 登记后自动站内通知</div>
+        <div class="hint">类型：退货（退款）/ 补货 / 索赔 · 状态流转：处理中 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 已解决 / 已拒 · 登记后自动站内通知</div>
       </div>
 
       <!-- 登记售后 -->
       <div v-if="claimVisible" class="modal-mask" @click.self="claimVisible = false">
         <div class="modal-box" style="width: 480px">
           <div style="display: flex; align-items: center; margin-bottom: 12px">
-            <h3 style="margin: 0; font-size: 15px">登记售后（退货/补货/索赔）</h3>
-            <button class="btn sm" style="margin-left: auto" @click="claimVisible = false">✕ 关闭</button>
+            <h3 style="margin: 0; font-size: var(--fs-lg)">登记售后（退货/补货/索赔）</h3>
+            <button class="btn sm" style="margin-left: auto" @click="claimVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
           </div>
           <div class="form-row">
             <div class="field"><label>订单号（可空）</label><input v-model="claimForm.order_no" /></div>
@@ -210,7 +210,7 @@
             <div class="field"><label>金额</label><input v-model.number="claimForm.amount" type="number" /></div>
           </div>
           <div class="field" style="margin-top: 10px"><label>原因</label><input v-model="claimForm.reason" /></div>
-          <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+          <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
             <button class="btn" @click="claimVisible = false">取消</button>
             <button class="btn primary" @click="saveClaim">登记</button>
           </div>
@@ -224,8 +224,8 @@
     <div v-if="billVisible" class="modal-mask" @click.self="billVisible = false">
       <div class="modal-box" style="width: 480px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">新建付款 / 报销单</h3>
-          <button class="btn sm" style="margin-left: auto" @click="billVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">新建付款 / 报销单</h3>
+          <button class="btn sm" style="margin-left: auto" @click="billVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field">
@@ -239,7 +239,7 @@
           <div class="field"><label>用途</label><input v-model="billForm.purpose" /></div>
           <div class="field"><label>关联单据</label><input v-model="billForm.ref_no" placeholder="采购单号 / 订单号" /></div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="billVisible = false">取消</button>
           <button class="btn primary" @click="saveBill">提交</button>
         </div>
@@ -267,7 +267,7 @@
               <td>{{ r.received_at || '—' }}</td>
               <td>{{ r.note || '—' }}</td>
               <td>
-                <span v-if="r.status !== 'RECEIVED'" style="color: var(--blue); cursor: pointer" @click="advanceRebate(r)">推进 → {{ r.status === 'PENDING' ? '已申报' : '已到账' }}</span>
+                <span v-if="r.status !== 'RECEIVED'" style="color: var(--blue); cursor: pointer" @click="advanceRebate(r)">推进 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> {{ r.status === 'PENDING' ? '已申报' : '已到账' }}</span>
                 <span v-else style="color: var(--muted)">已完成</span>
               </td>
             </tr>
@@ -275,7 +275,7 @@
           </tbody>
         </table>
         <Pager :total="rebates.length" :page="pg.rebates" :size="10" @update:page="pg.rebates = $event" />
-        <div class="hint">状态流转：未申报 → 已申报 → 已到账 · 到账后计入订单利润（利润核算随退税回填）</div>
+        <div class="hint">状态流转：未申报 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 已申报 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 已到账 · 到账后计入订单利润（利润核算随退税回填）</div>
       </div>
     </div>
 
@@ -283,8 +283,8 @@
     <div v-if="rebateVisible" class="modal-mask" @click.self="rebateVisible = false">
       <div class="modal-box" style="width: 480px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">登记出口退税</h3>
-          <button class="btn sm" style="margin-left: auto" @click="rebateVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">登记出口退税</h3>
+          <button class="btn sm" style="margin-left: auto" @click="rebateVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field"><label>订单号</label><input v-model="rebateForm.order_no" /></div>
@@ -295,7 +295,7 @@
           <div class="field"><label>发票号</label><input v-model="rebateForm.invoice_no" /></div>
         </div>
         <div class="field" style="margin-top: 10px"><label>备注</label><input v-model="rebateForm.note" /></div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="rebateVisible = false">取消</button>
           <button class="btn primary" @click="saveRebate">登记</button>
         </div>

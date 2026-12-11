@@ -5,14 +5,14 @@
         销售订单
         <span class="badge b-blue" style="vertical-align: middle">{{ o.order_no }}</span>
         <span class="badge" :class="statusCls(o.status)" style="vertical-align: middle">{{ o.status_text }}</span>
-        <span v-if="o.owner_name" class="badge b-gray" style="vertical-align: middle; margin-left: 6px">👤 {{ o.owner_name }}</span>
-        <span v-if="o.credit_exceeded" class="badge b-red" style="vertical-align: middle; margin-left: 6px">⚠ 超信用额度，需放行</span>
+        <span v-if="o.owner_name" class="badge b-gray" style="vertical-align: middle; margin-left: 6px"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg> {{ o.owner_name }}</span>
+        <span v-if="o.credit_exceeded" class="badge b-red" style="vertical-align: middle; margin-left: 6px"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20z M12 9v5 M12 18h.01"/></svg> 超信用额度，需放行</span>
       </h2>
       <div class="actions">
-        <button class="btn" @click="previewPi">👁 预览 PI</button>
-        <button v-if="o.credit_exceeded" class="btn warn" @click="approveCredit">✔ 信用放行</button>
-        <button v-if="!['CLOSED', 'CANCELLED'].includes(o.status)" class="btn" style="color: var(--red)" @click="cancelOrder">✕ 取消订单</button>
-        <button v-if="!['CLOSED', 'CANCELLED'].includes(o.status)" class="btn" @click="openEdit">✏ 编辑订单</button>
+        <button class="btn" @click="previewPi"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7 M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg> 预览 PI</button>
+        <button v-if="o.credit_exceeded" class="btn warn" @click="approveCredit"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 信用放行</button>
+        <button v-if="!['CLOSED', 'CANCELLED'].includes(o.status)" class="btn" style="color: var(--red)" @click="cancelOrder"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 取消订单</button>
+        <button v-if="!['CLOSED', 'CANCELLED'].includes(o.status)" class="btn" @click="openEdit"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 8v5 M12 16h.01"/></svg> 编辑订单</button>
         <button class="btn" @click="exportPi">生成 PI</button>
         <button class="btn" @click="payVisible = true">登记收款</button>
         <button class="btn" @click="advance">推进状态</button>
@@ -28,7 +28,7 @@
         </div>
       </div>
       <div class="hint" style="margin: 0">
-        财务登记收款后状态自动推进：收定金 → 备货中；收尾款 → 待出运；代收回款 → 已结案。老客户货到付款订单跳过"待收定金"。
+        财务登记收款后状态自动推进：收定金 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 备货中；收尾款 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 待出运；代收回款 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 已结案。老客户货到付款订单跳过"待收定金"。
       </div>
     </div>
 
@@ -51,7 +51,7 @@
           </table>
           <div class="hint">
             总额（含 {{ o.discount_pct }}% 折扣）：{{ o.currency }} {{ o.total.toLocaleString() }} ·
-            {{ o.trade_terms }} {{ o.loading_port }} → {{ o.destination }} · 交期 {{ o.delivery_days }} 天 · 应收到期日 <b>{{ o.due_date || '（出运后自动算）' }}</b> ·
+            {{ o.trade_terms }} {{ o.loading_port }} <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> {{ o.destination }} · 交期 {{ o.delivery_days }} 天 · 应收到期日 <b>{{ o.due_date || '（出运后自动算）' }}</b> ·
             已收 {{ o.currency }} {{ o.received_amount.toLocaleString() }}
           </div>
         </div>
@@ -106,12 +106,12 @@
 
       <div>
         <div class="card" style="margin-bottom: 12px">
-          <h3>💰 利润预估</h3>
+          <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v14H5a2 2 0 0 1-2-2z M16 11h4v4h-4a2 2 0 0 1 0-4"/></svg> 利润预估</h3>
           <div class="tl-item"><div class="when">售价</div><div class="what" style="text-align: right; width: 100%"><b>{{ o.currency }} {{ o.subtotal.toLocaleString() }}</b></div></div>
           <div class="tl-item"><div class="when">折扣</div><div class="what" style="text-align: right; width: 100%">− {{ o.currency }} {{ (o.subtotal - o.total).toFixed(2) }}</div></div>
           <div class="tl-item"><div class="when">采购成本</div><div class="what" style="text-align: right; width: 100%">— <span class="badge b-gray">采购模块上线后自动归集</span></div></div>
           <div class="tl-item"><div class="when">运费分摊</div><div class="what" style="text-align: right; width: 100%">— <span class="badge b-gray">拼柜按体积分摊</span></div></div>
-          <div class="tl-item"><div class="when"><b>预估净利</b></div><div class="what" style="text-align: right; width: 100%; color: var(--green); font-size: 15px"><b>待成本归集</b></div></div>
+          <div class="tl-item"><div class="when"><b>预估净利</b></div><div class="what" style="text-align: right; width: 100%; color: var(--green); font-size: var(--fs-lg)"><b>待成本归集</b></div></div>
           <div class="hint">出运后按实际成本/运费刷新；结案后利润锁定，进入提成计算（按最终回款 × 1.5%）</div>
         </div>
 
@@ -131,8 +131,8 @@
     <div v-if="payVisible" class="modal-mask" @click.self="payVisible = false">
       <div class="modal-box" style="width: 480px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">登记收款</h3>
-          <button class="btn sm" style="margin-left: auto" @click="payVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">登记收款</h3>
+          <button class="btn sm" style="margin-left: auto" @click="payVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field"><label>收款阶段</label>
@@ -148,7 +148,7 @@
           <div class="field"><label>水单号</label><input v-model="payForm.water_bill_no" /></div>
           <div class="field"><label>货代</label><input v-model="payForm.forwarder" /></div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 16px; justify-content: flex-end">
           <button class="btn" @click="payVisible = false">取消</button>
           <button class="btn primary" @click="submitPayment">登记并推进状态</button>
         </div>
@@ -159,8 +159,8 @@
     <div v-if="batchVisible" class="modal-mask" @click.self="batchVisible = false">
       <div class="modal-box" style="width: 560px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">新增出运批次</h3>
-          <button class="btn sm" style="margin-left: auto" @click="batchVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">新增出运批次</h3>
+          <button class="btn sm" style="margin-left: auto" @click="batchVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <table class="table">
           <thead><tr><th>OE 号</th><th>品名</th><th class="num">订单数量</th><th class="num">本批发运</th></tr></thead>
@@ -169,7 +169,7 @@
               <td style="font-family: Consolas, monospace">{{ it.oe_no }}</td>
               <td>{{ it.name_snapshot }}</td>
               <td class="num">{{ it.qty }}</td>
-              <td class="num"><input v-model.number="batchQtys[it.id]" type="number" min="0" style="width: 72px; text-align: right; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
+              <td class="num"><input v-model.number="batchQtys[it.id]" type="number" min="0" style="width: 72px; text-align: right; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
             </tr>
           </tbody>
         </table>
@@ -182,29 +182,29 @@
         <!-- 分箱明细（多箱时装箱单输出 CARTON DETAILS） -->
         <div style="margin-top: 12px">
           <div style="display: flex; align-items: center; margin-bottom: 6px">
-            <b style="font-size: 12.5px">分箱明细（可选，多箱必填）</b>
+            <b style="font-size: var(--fs-sm)">分箱明细（可选，多箱必填）</b>
             <button class="btn sm" style="margin-left: auto" @click="cartons.push({ ctn_no: String(cartons.length + 1), length: null, width: null, height: null, weight: null, note: '' })">＋ 加一箱</button>
-            <button class="btn sm" style="margin-left: 8px" @click="calcLoading">🧮 装柜计算</button>
+            <button class="btn sm" style="margin-left: 8px" @click="calcLoading"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 9h16 M9 9v11 M14 9v11 M7 6h.01 M11 6h.01 M15 6h.01"/></svg> 装柜计算</button>
           </div>
           <table class="table" v-if="cartons.length">
             <thead><tr><th>箱号</th><th>长 M</th><th>宽 M</th><th>高 M</th><th>重量 KG</th><th>备注</th><th></th></tr></thead>
             <tbody>
               <tr v-for="(c, i) in cartons" :key="i">
-                <td><input v-model="c.ctn_no" style="width: 52px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-                <td><input v-model.number="c.length" type="number" step="0.01" style="width: 66px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-                <td><input v-model.number="c.width" type="number" step="0.01" style="width: 66px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-                <td><input v-model.number="c.height" type="number" step="0.01" style="width: 66px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-                <td><input v-model.number="c.weight" type="number" style="width: 70px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-                <td><input v-model="c.note" style="width: 110px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-                <td style="cursor: pointer; color: var(--red)" @click="cartons.splice(i, 1)">✕</td>
+                <td><input v-model="c.ctn_no" style="width: 52px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+                <td><input v-model.number="c.length" type="number" step="0.01" style="width: 66px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+                <td><input v-model.number="c.width" type="number" step="0.01" style="width: 66px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+                <td><input v-model.number="c.height" type="number" step="0.01" style="width: 66px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+                <td><input v-model.number="c.weight" type="number" style="width: 70px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+                <td><input v-model="c.note" style="width: 110px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+                <td style="cursor: pointer; color: var(--red)" @click="cartons.splice(i, 1)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg></td>
               </tr>
             </tbody>
           </table>
-          <div v-if="loadInfo" class="hint">🧮 装柜建议：<b style="color: var(--dark)">{{ loadInfo.suggestion }}</b> · 总体积 {{ loadInfo.total_cbm }} CBM · 总重 {{ loadInfo.total_weight }} KG · 每箱 {{ loadInfo.cbm_each }} CBM</div>
+          <div v-if="loadInfo" class="hint"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 9h16 M9 9v11 M14 9v11 M7 6h.01 M11 6h.01 M15 6h.01"/></svg> 装柜建议：<b style="color: var(--dark)">{{ loadInfo.suggestion }}</b> · 总体积 {{ loadInfo.total_cbm }} CBM · 总重 {{ loadInfo.total_weight }} KG · 每箱 {{ loadInfo.cbm_each }} CBM</div>
           <div class="hint">填了分箱明细则箱数/体积/重量按箱自动汇总，装箱单输出 CARTON DETAILS 分箱表</div>
         </div>
 
-        <div style="display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 16px; justify-content: flex-end">
           <button class="btn" @click="batchVisible = false">取消</button>
           <button class="btn primary" @click="submitBatch">创建批次</button>
         </div>
@@ -215,14 +215,14 @@
     <div v-if="markVisible" class="modal-mask" @click.self="markVisible = false">
       <div class="modal-box" style="width: 420px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">唛头（Shipping Mark）</h3>
-          <button class="btn sm" style="margin-left: auto" @click="markVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">唛头（Shipping Mark）</h3>
+          <button class="btn sm" style="margin-left: auto" @click="markVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
-        <textarea v-model="markText" class="tpl" style="height: 150px; font-size: 13px; line-height: 1.8"></textarea>
+        <textarea v-model="markText" class="tpl" style="height: 150px; font-size: var(--fs-md); line-height: 1.8"></textarea>
         <div class="hint">可编辑后复制给仓库印唛 / 发货代</div>
-        <div style="display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 12px; justify-content: flex-end">
           <button class="btn" @click="markVisible = false">关闭</button>
-          <button class="btn primary" @click="copyMark">📋 复制唛头</button>
+          <button class="btn primary" @click="copyMark"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 4V2h6v2 M9 10h6 M9 14h6"/></svg> 复制唛头</button>
         </div>
       </div>
     </div>
@@ -231,8 +231,8 @@
     <div v-if="editVisible" class="modal-mask" @click.self="editVisible = false">
       <div class="modal-box" style="width: 640px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">编辑订单（变更自动留痕）</h3>
-          <button class="btn sm" style="margin-left: auto" @click="editVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">编辑订单（变更自动留痕）</h3>
+          <button class="btn sm" style="margin-left: auto" @click="editVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field"><label>交期</label><input v-model="editForm.delivery_date" type="date" /></div>
@@ -246,14 +246,14 @@
           <tbody>
             <tr v-for="it in editForm.items" :key="it.id">
               <td>{{ it.oe_no }} {{ it.name }}</td>
-              <td class="num"><input v-model.number="it.qty" type="number" style="width: 72px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
-              <td class="num"><input v-model.number="it.unit_price" type="number" step="0.01" style="width: 80px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
+              <td class="num"><input v-model.number="it.qty" type="number" style="width: 72px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
+              <td class="num"><input v-model.number="it.unit_price" type="number" step="0.01" style="width: 80px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
               <td class="num">{{ ((it.qty || 0) * (it.unit_price || 0)).toFixed(2) }}</td>
             </tr>
           </tbody>
         </table>
         <div class="hint">保存后自动重算总额，改动会记录到订单日志与操作日志（谁改的、改了什么）</div>
-        <div style="display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 12px; justify-content: flex-end">
           <button class="btn" @click="editVisible = false">取消</button>
           <button class="btn primary" @click="saveEdit">保存变更</button>
         </div>

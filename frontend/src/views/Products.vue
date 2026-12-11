@@ -3,8 +3,8 @@
     <div class="page-head">
       <h2>产品中心</h2>
       <div class="actions">
-        <button class="btn" @click="importVisible = true">📥 Excel 导入</button>
-        <button class="btn" @click="imgVisible = true">🖼 批量上传图片</button>
+        <button class="btn" @click="importVisible = true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg> Excel 导入</button>
+        <button class="btn" @click="imgVisible = true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M8.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/></svg> 批量上传图片</button>
         <button class="btn primary" @click="openCreate">＋ 新增产品</button>
       </div>
     </div>
@@ -68,7 +68,7 @@
           </tr>
         </tbody>
       </table>
-      <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px">
+      <div style="display: flex; align-items: center; gap: var(--space-2); margin-top: 10px">
         <div class="hint" style="margin: 0; flex: 1">
           共 {{ total }} 条产品 · 第 {{ page }} / {{ pages }} 页 · 库存红色表示低于安全库存 · 图片支持按文件名 OE 号批量上传自动匹配，或从素材库同步
         </div>
@@ -82,8 +82,8 @@
     <div v-if="editVisible" class="modal-mask" @click.self="editVisible = false">
       <div class="modal-box" style="width: 680px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">{{ form.id ? '编辑产品' : '新增产品' }}</h3>
-          <button class="btn sm" style="margin-left: auto" @click="editVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">{{ form.id ? '编辑产品' : '新增产品' }}</h3>
+          <button class="btn sm" style="margin-left: auto" @click="editVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="form-row">
           <div class="field" style="flex: 1"><label>产品编码 *</label><input v-model="form.code" /></div>
@@ -108,7 +108,7 @@
           <label>OE 号（逗号分隔多个，首个为主 OE）</label>
           <input v-model="oeText" placeholder="如 25100-03011, 25100-03012" />
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 16px; justify-content: flex-end">
           <button class="btn" @click="editVisible = false">取消</button>
           <button class="btn primary" @click="save">保存</button>
         </div>
@@ -119,8 +119,8 @@
     <div v-if="imgVisible" class="modal-mask" @click.self="imgVisible = false">
       <div class="modal-box" style="width: 520px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">批量上传图片</h3>
-          <button class="btn sm" style="margin-left: auto" @click="imgVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">批量上传图片</h3>
+          <button class="btn sm" style="margin-left: auto" @click="imgVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="dropzone" @click="$refs.imgInput.click()">
           <div class="big">选择图片（可多选）</div>
@@ -129,10 +129,10 @@
         <input ref="imgInput" type="file" accept="image/*" multiple style="display: none" @change="onImgFiles" />
         <div v-if="imgFiles.length" class="hint">已选 {{ imgFiles.length }} 张：<b>{{ imgFiles.map((f) => f.name).join('、') }}</b></div>
         <div v-if="imgResult" class="hint">
-          <div>✓ 匹配成功 {{ imgResult.matched.length }} 张：<span v-for="m in imgResult.matched" :key="m.filename" class="tag-pill">{{ m.product }} ← {{ m.filename }}</span></div>
-          <div v-if="imgResult.unmatched.length" style="color: var(--red)">✗ 未匹配 {{ imgResult.unmatched.length }} 张（文件名无 OE 号，请重命名后重传）：<span v-for="u in imgResult.unmatched" :key="u.filename" class="tag-pill" style="background: var(--red-bg); color: var(--red)">{{ u.filename }}</span></div>
+          <div><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 匹配成功 {{ imgResult.matched.length }} 张：<span v-for="m in imgResult.matched" :key="m.filename" class="tag-pill">{{ m.product }} <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5 M11 18l-6-6 6-6"/></svg> {{ m.filename }}</span></div>
+          <div v-if="imgResult.unmatched.length" style="color: var(--red)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 未匹配 {{ imgResult.unmatched.length }} 张（文件名无 OE 号，请重命名后重传）：<span v-for="u in imgResult.unmatched" :key="u.filename" class="tag-pill" style="background: var(--red-bg); color: var(--red)">{{ u.filename }}</span></div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 14px; justify-content: flex-end">
           <button class="btn" @click="imgVisible = false">关闭</button>
           <button class="btn primary" :disabled="!imgFiles.length" @click="doImgUpload">开始上传</button>
         </div>
@@ -143,13 +143,13 @@
     <div v-if="importVisible" class="modal-mask" @click.self="importVisible = false">
       <div class="modal-box" style="width: 520px">
         <div style="display: flex; align-items: center; margin-bottom: 12px">
-          <h3 style="margin: 0; font-size: 15px">导入产品 Excel</h3>
-          <button class="btn sm" style="margin-left: auto" @click="importVisible = false">✕ 关闭</button>
+          <h3 style="margin: 0; font-size: var(--fs-lg)">导入产品 Excel</h3>
+          <button class="btn sm" style="margin-left: auto" @click="importVisible = false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 关闭</button>
         </div>
         <div class="dropzone" @click="$refs.fileInput.click()">
           <div class="big">拖入 .xlsx 文件，或点击选择</div>
           <div class="small">表头支持中英文：编码 / 品名 / 英文名 / OE号 / 包装方式 / 单位 / 标准价 / 分类…</div>
-          <button class="btn sm" style="margin-top: 8px" @click="dlTemplate('products')">📄 下载导入模板</button>
+          <button class="btn sm" style="margin-top: 8px" @click="dlTemplate('products')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/></svg> 下载导入模板</button>
         </div>
         <input ref="fileInput" type="file" accept=".xlsx,.xlsm" style="display: none" @change="onFile" />
         <div v-if="importFile" class="hint">已选择：<b>{{ importFile.name }}</b></div>
@@ -157,7 +157,7 @@
           新增 {{ importResult.created }} 条 · 更新 {{ importResult.updated }} 条 · 新增 OE {{ importResult.oe_added }} 个
           <div v-for="(err, i) in importResult.errors" :key="i" style="color: var(--red)">{{ err }}</div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end">
+        <div style="display: flex; gap: var(--space-2); margin-top: 16px; justify-content: flex-end">
           <button class="btn" @click="importVisible = false">关闭</button>
           <button class="btn primary" :disabled="!importFile" @click="doImport">开始导入</button>
         </div>

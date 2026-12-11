@@ -5,11 +5,11 @@
       <div style="display: flex; align-items: center; gap: 10px">
         <div class="brand-logo">H</div>
         <div>
-          <div style="font-weight: 800; font-size: 15px">Hanpei Auto Parts · 客户门户</div>
-          <div style="font-size: 10px; color: var(--muted)">Customer Portal</div>
+          <div style="font-weight: 800; font-size: var(--fs-lg)">Hanpei Auto Parts · 客户门户</div>
+          <div style="font-size: var(--fs-sm); color: var(--muted)">Customer Portal</div>
         </div>
       </div>
-      <div style="margin-left: auto; display: flex; align-items: center; gap: 12px">
+      <div style="margin-left: auto; display: flex; align-items: center; gap: var(--space-3)">
         <template v-if="me">
           <span class="badge b-blue">{{ me.name }}</span>
           <button class="btn sm" @click="logout">退出</button>
@@ -31,7 +31,7 @@
 
     <!-- 门户主体 -->
     <div v-else style="max-width: 1100px; margin: 20px auto; padding: 0 16px">
-      <div style="display: flex; gap: 8px; margin-bottom: 14px">
+      <div style="display: flex; gap: var(--space-2); margin-bottom: 14px">
         <button class="btn" :class="{ primary: tab === 'orders' }" @click="tab = 'orders'">我的订单</button>
         <button class="btn" :class="{ primary: tab === 'statement' }" @click="tab = 'statement'">对账单</button>
       </div>
@@ -44,7 +44,7 @@
             <span class="badge" :class="statusCls(o.status)" style="margin-left: 8px">{{ statusText(o.status) }}</span>
             <span class="more">{{ o.currency }} {{ o.total?.toLocaleString() }} · 未收 {{ o.balance?.toLocaleString() }}</span>
           </h3>
-          <table class="table" style="font-size: 12px">
+          <table class="table" style="font-size: var(--fs-sm)">
             <thead><tr><th>OE 号</th><th>品名</th><th class="num">数量</th><th class="num">单价</th><th class="num">金额</th></tr></thead>
             <tbody>
               <tr v-for="(i, idx) in o.items" :key="idx">
@@ -56,11 +56,11 @@
               </tr>
             </tbody>
           </table>
-          <div style="display: flex; gap: 8px; margin-top: 8px; align-items: center">
-            <button v-if="!o.customer_confirmed_at" class="btn sm primary" @click="confirmOrder(o)">✔ 确认订单</button>
+          <div style="display: flex; gap: var(--space-2); margin-top: 8px; align-items: center">
+            <button v-if="!o.customer_confirmed_at" class="btn sm primary" @click="confirmOrder(o)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 确认订单</button>
             <span v-else class="badge b-green">已确认 {{ (o.customer_confirmed_at || '').slice(0, 10) }}</span>
-            <button class="btn sm" @click="dlPi(o)">📄 下载 PI</button>
-            <button v-for="s in o.shipments" :key="s.id" class="btn sm" @click="dlPl(s)">📦 装箱单 {{ s.shipment_no }}</button>
+            <button class="btn sm" @click="dlPi(o)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/></svg> 下载 PI</button>
+            <button v-for="s in o.shipments" :key="s.id" class="btn sm" @click="dlPl(s)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z M3 7.5 12 12l9-4.5 M12 12v9"/></svg> 装箱单 {{ s.shipment_no }}</button>
             <span class="hint" style="margin-left: auto">交期：{{ o.delivery_date || '—' }}</span>
           </div>
         </div>
@@ -76,7 +76,7 @@
         </div>
         <div v-for="r in stmt.rows" :key="r.order_no" class="card" style="margin-bottom: 12px">
           <h3>{{ r.order_no }} <span class="more">{{ r.currency }} {{ r.total?.toLocaleString() }} · 已付 {{ r.received?.toLocaleString() }} · 余额 {{ r.balance?.toLocaleString() }}</span></h3>
-          <table class="table" style="font-size: 12px">
+          <table class="table" style="font-size: var(--fs-sm)">
             <thead><tr><th>款项</th><th>方式</th><th class="num">金额</th><th>日期</th></tr></thead>
             <tbody>
               <tr v-for="(p, idx) in r.payments" :key="idx">

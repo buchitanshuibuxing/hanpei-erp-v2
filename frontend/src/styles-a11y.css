@@ -1,0 +1,232 @@
+/* ============================================================
+   UI 优化层 / styles-a11y.css
+   ------------------------------------------------------------
+   定位：纯增量覆盖层，原 styles.css 一行未改。
+   目标：补齐设计 token、修复失效变量、提升辅助色对比度、
+         键盘焦点可见、减弱动效偏好、表格吸顶与中间断点。
+   刻意不动：主色 --blue、侧栏宽度、卡片圆角、表格尺寸、
+             字号体系、任何模板结构 —— 版式与配色语言保持原样。
+   回滚：在 main.js 中注释掉 import './styles-a11y.css' 即可。
+   依据：UI/UX Pro Max 规则库（Accessibility / Touch / Layout /
+         Typography & Color / Animation 五个优先级类别）。
+   ============================================================ */
+
+/* ---------- 1. 设计 token 补齐（含两处真实缺陷修复） ---------- */
+:root {
+  /* --white / --muted 以及 spacing / radius / type / elevation token
+     已根治到 styles.css 本体的 :root，本层不再重复定义。 */
+  --text-primary: var(--dark);
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --focus-ring: #2563EB;
+  --green-strong: #15803D;
+  --red-strong: #B91C1C;
+}
+
+/* ---------- 2. 辅助色对比度（WCAG AA 4.5:1） ----------
+   现状 2.54–4.34:1 的浅灰层级统一提到 #64748B（白底 4.76:1）。
+   只作用于「弱化文字」，不改主色、正文、标题与任何尺寸。 */
+.nav-title,
+.logo .sub,
+.crumb .dim,
+.sidebar .foot,
+.nav-item .tag,
+.foot-note,
+.todo .txt .s,
+.price-card .stock,
+.step .d,
+.sm .node .lb,
+.tl-item .when {
+  color: var(--text-muted);
+}
+.app-footer { background: var(--white); }
+.board-tab,
+.board-section { background: var(--white); }
+.board-tab .cnt,
+.board-section-head .cnt { color: var(--text-secondary); }
+
+/* 状态标签：文字加深，底色保持原样 */
+.b-green { color: var(--green-strong); }
+.b-red   { color: var(--red-strong); }
+.b-gray  { color: var(--text-secondary); }   /* --card 底上 4.34 -> 6.4:1 */
+.up      { color: var(--green-strong); }
+.down    { color: var(--red-strong); }
+
+/* ---------- 3. 键盘焦点可见（CRITICAL） ----------
+   原样式只有 3 条 :focus，且输入框用了 outline:none 无替代。
+   :focus-visible 仅在键盘操作时出现，鼠标点击不显示，不改变静态观感。 */
+.btn:focus-visible,
+.nav-item:focus-visible,
+.bell:focus-visible,
+.user-name:focus-visible,
+.kcard:focus-visible,
+.board-tab:focus-visible,
+.todo .go:focus-visible,
+.card h3 .more:focus-visible,
+.dropzone:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+/* 输入框原本 focus 只有细边框，补一层柔和外环，不覆盖原有 box-shadow */
+.field input:focus-visible,
+.field select:focus-visible,
+.top-search input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* ---------- 4. 减弱动效偏好（reduced-motion） ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 5. 布局：长表格表头吸顶 + 防滚动条跳动 ----------
+   只在 .table-scroll 容器内生效，静态版式不变。 */
+.content { scrollbar-gutter: stable; }
+.table-scroll .table thead th,
+.table-scroll-sm .table thead th,
+.area-fixed .table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: 0 1px 0 var(--line);
+}
+
+/* ---------- 6. 布局：补齐 1024–1280px 中间断点 ----------
+   原样式只有 820px 一个断点，笔记本窄窗口下 g4/g3 会挤压。 */
+@media (min-width: 821px) and (max-width: 1280px) {
+  .grid.g4,
+  .grid.g3 { grid-template-columns: repeat(2, 1fr); }
+  .grid.g2 { grid-template-columns: 1.4fr 1fr; }
+}
+
+/* ---------- 7. 触控目标与点击延迟（移动端） ---------- */
+.btn,
+.nav-item,
+.board-tab,
+.bell { touch-action: manipulation; }
+
+@media (max-width: 820px) {
+  .nav-item { height: 40px !important; }        /* 34 -> 40，接近 44px 目标 */
+  .btn.sm { height: 32px; padding: 0 12px; }
+  .bell { min-width: 40px; }
+  .grid.g4,
+  .grid.g3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .grid.g4,
+  .grid.g3 { grid-template-columns: 1fr; }
+  .topbar { height: 50px; }
+}
+
+/* ============================================================
+   8. 排版标准化（UI Design System 审查维度 4「间距与对齐」
+      + 维度 5「组件一致性」）
+   ------------------------------------------------------------
+   把全局主力组件全部收拢到 styles.css 的 8pt 间距 / 6 级圆角
+   / 6 级字级 token 上。数值变化均为 2px 级，观感几乎无差，
+   目的让全站有唯一事实源，不再逐页手写漂移。
+   ============================================================ */
+.content          { padding: var(--space-6) var(--space-6) var(--space-12); }
+.grid             { gap: var(--space-3); }
+.card             { padding: var(--space-4); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.card h3          { margin-bottom: var(--space-3); font-size: var(--fs-md); }
+.page-head        { margin-bottom: var(--space-4); }
+.page-head h2     { font-size: var(--fs-xl); }
+.page-head .actions { gap: var(--space-2); }
+.stat             { padding: var(--space-4); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.stat .value      { font-size: var(--fs-2xl); }
+.btn              { border-radius: var(--radius-md); }
+.btn.sm           { border-radius: var(--radius-sm); }
+.badge            { border-radius: var(--radius-pill); }
+.table th         { padding: var(--th-pad); }
+.table td         { padding: var(--td-pad); }
+.field input,
+.field select,
+.top-search input { border-radius: var(--radius-md); }
+.modal-box        { border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+.kcard,
+.plan-item,
+.price-card,
+.board-section,
+.board-tabs        { border-radius: var(--radius-lg); }
+.kcard:hover       { box-shadow: var(--shadow-md); }
+
+/* 表格密度：只统一「6px 10px / 7px 10px」这两个手写紧凑值
+   （单证 / 报表 / 库存共 90 处），使其与全局 .table 行高一致。
+   刻意不同的内边距（badge 的 2px 6px、容器的 12/14/16px 等 65 处）不动。 */
+.table th[style*="padding: 7px 10px"],
+.table th[style*="padding:7px 10px"] { padding: var(--th-pad) !important; }
+.table td[style*="padding: 6px 10px"],
+.table td[style*="padding:6px 10px"],
+.table td[style*="padding: 7px 10px"],
+.table td[style*="padding:7px 10px"] { padding: var(--td-pad) !important; }
+
+/* 素材占位图：5 个彩虹渐变统一为同一个克制的品牌蓝灰，
+   消除与全站浅色体系的冲突。仅命中内联声明渐变的元素，
+   尺寸/圆角/定位保持不变，水印文字与阴影仍可读。 */
+[style*="linear-gradient(135deg"] {
+  background: linear-gradient(135deg, #F1F5F9, #DBEAFE) !important;
+  border: 1px solid var(--line);
+}
+
+/* 过渡时长与曲线统一（动效有意义、克制） */
+.btn, .nav-item, .kcard, .board-tab, .bell {
+  transition: background var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard),
+              box-shadow var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
+}
+
+/* ============================================================
+   9. 字级统一（待确认项落地）
+   ------------------------------------------------------------
+   正文 / 辅助说明类 <12px 统一到 --fs-sm(12px)；
+   badge / 分组标题 / 微型标签保留紧凑字级，避免撑破密集布局。
+   ============================================================ */
+.field label, .hint, .todo .txt, .todo .txt .s, .price-card .stock,
+.step .d, .sm .node .lb, .tl-item .when, .tl-item .what,
+.plan-item .info .s, .kcard .meta, .kcard .warn, .dropzone .small,
+.qt-strip, .notice, .crumb .dim, .foot-note, .app-footer,
+.stat .label, .stat .delta, .card h3 .more, .todo .go {
+  font-size: var(--fs-sm);
+}
+
+/* ============================================================
+   10. 线性 SVG 图标与键盘跳转（待确认项落地）
+   ============================================================ */
+.ui-ico{
+  width:1.05em; height:1.05em; display:inline-block; flex:none;
+  vertical-align:-.14em; fill:none; stroke:currentColor;
+  stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+}
+.nav-item .ico .ui-ico { width:15px; height:15px; }
+.bell .ui-ico         { width:16px; height:16px; }
+.btn .ui-ico          { width:14px; height:14px; }
+h2 .ui-ico, h3 .ui-ico{ width:15px; height:15px; }
+
+.skip-link{
+  position:absolute; left:-9999px; top:0; z-index:200;
+  background:var(--blue); color:#fff; padding:9px 16px;
+  border-radius:0 0 var(--radius-md) 0; font-size:var(--fs-sm);
+  font-weight:600; text-decoration:none;
+}
+.skip-link:focus{ left:0; }
+.nav-item[role="link"]:focus-visible{
+  outline:2px solid var(--focus-ring); outline-offset:2px;
+}
+.todo .ic .ui-ico { width:15px; height:15px; }
+/* 数据层若仍有 emoji 字面量，统一为单色文本字形，不出现彩色位图 */
+.ic { font-variant-emoji: text; }

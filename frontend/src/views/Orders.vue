@@ -4,9 +4,9 @@
       <h2>销售订单 · 全部订单</h2>
       <div class="actions">
         <button class="btn" @click="exportXlsx">导出 Excel</button>
-        <button class="btn" @click="$refs.openingInput.click()">📥 期初导入</button>
+        <button class="btn" @click="$refs.openingInput.click()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg> 期初导入</button>
         <button class="btn" @click="dlTemplate('opening-orders')">模板</button>
-        <select v-model="status" style="height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font-size: 12px" @change="reload">
+        <select v-model="status" style="height: 32px; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0 10px; font-size: var(--fs-sm)" @change="reload">
           <option value="">全部状态</option>
           <option value="PENDING_DEPOSIT">待收定金</option>
           <option value="PREPARING">备货中</option>
@@ -60,7 +60,7 @@
           <tr v-for="o in orders" :key="o.id" style="cursor: pointer" @click="$router.push('/orders/' + o.id)">
             <td style="color: var(--blue); font-weight: 600">
               {{ o.order_no }}
-              <span v-if="o.credit_exceeded" class="badge b-red" style="margin-left: 4px">⚠ 超信用</span>
+              <span v-if="o.credit_exceeded" class="badge b-red" style="margin-left: 4px"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20z M12 9v5 M12 18h.01"/></svg> 超信用</span>
             </td>
             <td>{{ o.buyer_name || '—' }}</td>
             <td>{{ (o.created_at || '').slice(5, 10) }}</td>
@@ -77,9 +77,9 @@
       </table>
       <div class="hint">点击任意行进入订单详情 · 分批订单显示"已出 X/Y 批" · 逾期交期与超期回款自动标红</div>
       <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px">
-        <button class="btn sm" :disabled="page <= 1" @click="page--; load()">← 上一页</button>
+        <button class="btn sm" :disabled="page <= 1" @click="page--; load()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5 M11 18l-6-6 6-6"/></svg> 上一页</button>
         <span class="hint" style="margin: 0">第 {{ page }} 页 · 本页 {{ orders.length }} 条</span>
-        <button class="btn sm" :disabled="orders.length < 50" @click="page++; load()">下一页 →</button>
+        <button class="btn sm" :disabled="orders.length < 50" @click="page++; load()">下一页 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></button>
       </div>
     </div>
     <div class="foot-note">汽配外贸 ERP</div>

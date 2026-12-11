@@ -3,7 +3,7 @@
     <div class="page-head">
       <h2>报价编辑 · 报价单</h2>
       <div class="actions">
-        <button class="btn" @click="$router.push('/quote-import')">📥 询价导入</button>
+        <button class="btn" @click="$router.push('/quote-import')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg> 询价导入</button>
         <button class="btn primary" @click="$router.push('/quotes/new')">＋ 新建报价</button>
       </div>
     </div>
@@ -51,7 +51,7 @@
             </td>
             <td>{{ q.valid_until || '—' }}</td>
             <td>
-              <span v-if="q.sent_at" style="font-size: 11px; color: var(--gray)">{{ q.sent_channel }} · {{ new Date(q.sent_at).toLocaleDateString() }}</span>
+              <span v-if="q.sent_at" style="font-size: var(--fs-sm); color: var(--gray)">{{ q.sent_channel }} · {{ new Date(q.sent_at).toLocaleDateString() }}</span>
               <span v-else style="color: var(--muted)">未发送</span>
             </td>
             <td>
@@ -62,7 +62,7 @@
               </template>
               <span style="color: var(--blue); cursor: pointer" @click.stop="duplicate(q)">复制</span>
               ·
-              <span style="color: var(--blue); cursor: pointer" @click.stop="previewDoc(q)">👁 预览</span>
+              <span style="color: var(--blue); cursor: pointer" @click.stop="previewDoc(q)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7 M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg> 预览</span>
               ·
               <span style="color: var(--blue); cursor: pointer" @click.stop="exportPdf(q)">下载 PDF</span>
               <template v-if="q.status !== 'CONVERTED'">

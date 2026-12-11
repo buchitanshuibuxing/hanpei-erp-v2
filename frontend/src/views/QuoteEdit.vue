@@ -7,7 +7,7 @@
       </h2>
       <div class="actions">
         <button class="btn" @click="save()">保存草稿</button>
-        <span class="hint" style="align-self: center; margin-right: 4px">{{ savedAt ? `✓ 已自动保存 ${savedAt}` : '' }}</span>
+        <span class="hint" style="align-self: center; margin-right: 4px">{{ savedAt ? `已自动保存 ${savedAt}` : '' }}</span>
         <button class="btn" @click="submitApproval">提交审批</button>
         <button v-if="form.id && form.status !== 'CONVERTED'" class="btn" @click="toOrder">转为订单</button>
         <button class="btn primary" @click="exportPdf">生成报价单 PDF</button>
@@ -52,16 +52,16 @@
 
     <div class="card" style="margin-bottom: 12px">
       <h3>报价明细 <span class="more" @click="addManual">＋ 添加行 · 从询价单带入</span></h3>
-      <div style="display: flex; gap: 8px; margin-bottom: 6px">
+      <div style="display: flex; gap: var(--space-2); margin-bottom: 6px">
         <input
           v-model="searchKw"
           class="tpl"
-          placeholder="🔍 模糊搜索产品直接加入报价：OE 号 / 编码 / 中英文名称（试试输入 filter、水泵、25100）…"
+          placeholder="模糊搜索产品直接加入报价：OE 号 / 编码 / 中英文名称（试试输入 filter、水泵、25100）…"
           @input="searchProducts"
         />
         <button class="btn primary" @click="searchProducts">搜索添加</button>
       </div>
-      <div v-if="searchResults.length" class="card" style="padding: 8px; margin-bottom: 8px; box-shadow: none">
+      <div v-if="searchResults.length" class="card" style="padding: var(--space-2); margin-bottom: 8px; box-shadow: none">
         <div
           v-for="p in searchResults"
           :key="p.id"
@@ -95,11 +95,11 @@
             <td>{{ it.name_snapshot }}</td>
             <td>{{ it.package_snapshot }}</td>
             <td>{{ it.unit }}</td>
-            <td class="num"><input v-model.number="it.qty" type="number" min="0" style="width: 70px; text-align: right; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" /></td>
+            <td class="num"><input v-model.number="it.qty" type="number" min="0" style="width: 70px; text-align: right; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" /></td>
             <td class="num">
-              <input v-model.number="it.unit_price" type="number" min="0" step="0.01" style="width: 80px; text-align: right; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" />
-              <div v-if="it._memory" style="font-size: 10px; color: var(--green); white-space: nowrap">{{ it._memory }}</div>
-              <details v-if="it._memoryLines && it._memoryLines.length > 1" style="font-size: 10px; color: var(--gray); white-space: nowrap">
+              <input v-model.number="it.unit_price" type="number" min="0" step="0.01" style="width: 80px; text-align: right; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" />
+              <div v-if="it._memory" style="font-size: var(--fs-sm); color: var(--green); white-space: nowrap">{{ it._memory }}</div>
+              <details v-if="it._memoryLines && it._memoryLines.length > 1" style="font-size: var(--fs-sm); color: var(--gray); white-space: nowrap">
                 <summary style="cursor: pointer">近 {{ it._memoryLines.length }} 次报价</summary>
                 <div v-for="(line, k) in it._memoryLines" :key="k">{{ line }}</div>
               </details>
@@ -107,7 +107,7 @@
             <td class="num">{{ fmt((it.qty || 0) * (it.unit_price || 0)) }}</td>
             <td class="num" style="color: #9ca3af">{{ it.cost_snapshot ? fmt(it.cost_snapshot) : '—' }}</td>
             <td class="num" style="color: var(--green)">{{ marginOf(it) }}</td>
-            <td style="cursor: pointer" @click="form.items.splice(i, 1)">✕</td>
+            <td style="cursor: pointer" @click="form.items.splice(i, 1)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg></td>
           </tr>
         </tbody>
       </table>
@@ -115,13 +115,13 @@
       <div class="grid g2" style="margin-top: 14px">
         <div>
           <div class="notice">
-            <span>💡</span>
+            <span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6 M10 22h4 M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2"/></svg></span>
             <div>
               <b>成本列与底价仅业务员不可见</b>（字段权限脱敏）。毛利率低于 15% 或低于底价时，"提交审批"自动触发主管审批；整单折扣超过 5% 同样触发审批。
             </div>
           </div>
           <div class="qt-strip" style="margin-top: 12px">
-            <b>生成的报价单按 QT 版式输出</b>（与现有报价单完全同款）：SELLER/BUYER 卡片 → 条款卡片 → 明细表（OE NO./品名/PACKAGE/UNIT/QTY/单价/金额）→ Subtotal / Discount (2%) / TOTAL → 付款条款自动拆分金额 → 银行信息 → 有效期页脚。支持阿拉伯语客户名。
+            <b>生成的报价单按 QT 版式输出</b>（与现有报价单完全同款）：SELLER/BUYER 卡片 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 条款卡片 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 明细表（OE NO./品名/PACKAGE/UNIT/QTY/单价/金额）<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> Subtotal / Discount (2%) / TOTAL <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 付款条款自动拆分金额 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 银行信息 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg> 有效期页脚。支持阿拉伯语客户名。
           </div>
         </div>
         <div>
@@ -135,7 +135,7 @@
             <div class="info">
               <div class="t">
                 整单折扣
-                <input v-model.number="form.discount_pct" type="number" min="0" max="100" style="width: 52px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px" />%
+                <input v-model.number="form.discount_pct" type="number" min="0" max="100" style="width: 52px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px 6px" />%
                 <span class="badge b-yellow">{{ form.discount_pct <= 5 ? '权限内' : '需审批' }}</span>
               </div>
             </div>

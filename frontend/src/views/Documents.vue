@@ -3,8 +3,8 @@
     <div class="page-head">
       <h2>单证管理</h2>
       <div class="actions">
-        <input v-model="kw" placeholder="搜索订单号 / 客户（输入即搜）" style="width: 220px; height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font-size: 12px" @input="onSearch" />
-        <select v-model="typeFilter" style="height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font-size: 12px" @change="group">
+        <input v-model="kw" placeholder="搜索订单号 / 客户（输入即搜）" style="width: 220px; height: 32px; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0 10px; font-size: var(--fs-sm)" @input="onSearch" />
+        <select v-model="typeFilter" style="height: 32px; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0 10px; font-size: var(--fs-sm)" @change="group">
           <option value="">全部单证</option><option value="PI">PI 形式发票</option><option value="CI">CI 商业发票</option><option value="PL">PL 装箱单</option>
         </select>
         <button class="btn primary" @click="load">刷新</button>
@@ -12,7 +12,7 @@
     </div>
 
     <!-- 紧凑汇总条 -->
-    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center">
+    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: 12px; align-items: center">
       <span class="badge b-blue">单据 {{ docs.length }}</span>
       <span class="badge b-blue">PI × {{ count('PI') }}</span>
       <span class="badge b-green">CI × {{ count('CI') }}</span>
@@ -25,10 +25,10 @@
       <div v-for="g in groupsPg" :key="g.order_no" class="card" style="margin-bottom: 12px">
         <h3>
           <span style="color: var(--blue); cursor: pointer" @click="$router.push('/orders/' + g.order_id)">{{ g.order_no }}</span>
-          <span style="font-weight: 400; color: var(--gray); font-size: 11.5px; margin-left: 8px">{{ g.buyer_name }}</span>
+          <span style="font-weight: 400; color: var(--gray); font-size: var(--fs-sm); margin-left: 8px">{{ g.buyer_name }}</span>
           <span class="more">{{ g.currency }} {{ Number(g.amount).toLocaleString() }}</span>
         </h3>
-        <table class="table" style="font-size: 12px">
+        <table class="table" style="font-size: var(--fs-sm)">
           <thead><tr><th style="padding: 7px 10px">单据</th><th style="padding: 7px 10px">单据号</th><th style="padding: 7px 10px">批次</th><th style="padding: 7px 10px">状态</th><th style="padding: 7px 10px">操作</th></tr></thead>
           <tbody>
             <tr v-for="d in g.docs" :key="d.doc_no">
@@ -37,7 +37,7 @@
               <td style="padding: 6px 10px; white-space: nowrap">{{ d.shipment_no || '—' }}</td>
               <td style="padding: 6px 10px"><span class="badge b-green">{{ d.status }}</span></td>
               <td style="padding: 6px 10px; white-space: nowrap">
-                <span style="color: var(--blue); cursor: pointer" @click="preview(d)">👁 预览</span>
+                <span style="color: var(--blue); cursor: pointer" @click="preview(d)"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7 M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg> 预览</span>
                 · <span style="color: var(--blue); cursor: pointer" @click="download(d)">下载</span>
                 <template v-if="d.doc_type === 'PL'">
                   · <span style="color: var(--blue); cursor: pointer" @click="importPl(d)">导入国内PL</span>
@@ -51,7 +51,7 @@
 
     <div v-if="!groups.length" class="card">
       <div class="stub-wrap">
-        <div class="big">📄</div>
+        <div class="big"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/></svg></div>
         <h2>暂无单据</h2>
         <p>报价转订单并创建出运批次后，PI / CI / PL 将在此自动汇总</p>
         <button class="btn primary" @click="$router.push('/quotes')">去报价管理</button>

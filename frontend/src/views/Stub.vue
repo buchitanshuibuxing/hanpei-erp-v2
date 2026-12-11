@@ -1,7 +1,7 @@
 <template>
   <div class="card">
     <div class="stub-wrap">
-      <div class="big">🚧</div>
+      <div class="big"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 8v5 M12 16h.01"/></svg></div>
       <h2>{{ info.title }}</h2>
       <p>
         该模块在本次原型中未展开，完整功能规划见《ERP系统规划方案.md》<b>{{ info.ref }}</b

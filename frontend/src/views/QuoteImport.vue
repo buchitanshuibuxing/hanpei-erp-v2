@@ -3,15 +3,15 @@
     <div class="page-head">
       <h2>询价导入 · 自动匹配</h2>
       <div class="actions">
-        <button class="btn" @click="downloadTpl">📄 下载导入模板</button>
-        <button class="btn primary" @click="generate">生成报价单 →</button>
+        <button class="btn" @click="downloadTpl"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/></svg> 下载导入模板</button>
+        <button class="btn primary" @click="generate">生成报价单 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></button>
       </div>
     </div>
 
     <div class="steps">
-      <div class="step done"><div class="n">✓</div><div><div class="t">① 导入询价单</div><div class="d">客户 Excel 清单一键导入</div></div></div>
+      <div class="step done"><div class="n"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div><div><div class="t">① 导入询价单</div><div class="d">客户 Excel 清单一键导入</div></div></div>
       <div class="step" :class="{ done: rows.length }">
-        <div class="n">{{ rows.length ? '✓' : '2' }}</div>
+        <div class="n">{{ rows.length ? '1' : '2' }}</div>
         <div><div class="t">② 自动匹配</div><div class="d">按 OE 号/交叉号匹配产品库</div></div>
       </div>
       <div class="step"><div class="n">3</div><div><div class="t">③ 确认价格</div><div class="d">按客户价目自动带价</div></div></div>
@@ -20,14 +20,14 @@
 
     <div class="grid g2" style="margin-bottom: 12px">
       <div class="card">
-        <h3>📥 已导入询价单</h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg> 已导入询价单</h3>
         <div class="dropzone" @click="$refs.fileInput.click()">
           <div class="big">拖入客户询价 Excel 文件</div>
           <div class="small">支持 .xlsx / .csv · 自动识别 OE 号列</div>
         </div>
         <input ref="fileInput" type="file" accept=".xlsx,.xlsm" style="display: none" @change="onFile" />
         <div style="margin-top: 8px">
-          <button class="btn sm" @click="$refs.recogInput.click()">📄 上传询价单识别（PDF / 图片）</button>
+          <button class="btn sm" @click="$refs.recogInput.click()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/></svg> 上传询价单识别（PDF / 图片）</button>
           <input ref="recogInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" style="display: none" @change="recognizeFile" />
         </div>
 
@@ -50,7 +50,7 @@
       </div>
 
       <div class="card">
-        <h3>📊 匹配结果</h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/></svg> 匹配结果</h3>
         <div class="plan-item" style="border-color: #bfe3c8">
           <div class="pct" style="background: var(--green-bg); color: var(--green)">{{ counts.matched }}</div>
           <div class="info"><div class="t">自动匹配成功</div><div class="s">按 OE 号精确命中产品库</div></div>
@@ -93,9 +93,9 @@
             <td>{{ r.line_no }}</td>
             <td style="font-family: Consolas, monospace">{{ r.oe_raw }}</td>
             <td>
-              <span v-if="r.match_status === 'MATCHED'" class="badge b-green">✓ 已匹配</span>
-              <span v-else-if="r.match_status === 'SUBSTITUTED'" class="badge b-yellow">⚠ 待确认</span>
-              <span v-else class="badge b-red">✗ 未匹配</span>
+              <span v-if="r.match_status === 'MATCHED'" class="badge b-green"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 已匹配</span>
+              <span v-else-if="r.match_status === 'SUBSTITUTED'" class="badge b-yellow"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20z M12 9v5 M12 18h.01"/></svg> 待确认</span>
+              <span v-else class="badge b-red"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"/></svg> 未匹配</span>
             </td>
             <td>
               <template v-if="r.product_id">{{ r.name_cn }} / {{ r.name_en }}</template>
