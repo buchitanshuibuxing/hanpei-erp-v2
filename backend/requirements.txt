@@ -3,7 +3,7 @@
 # 注意：constraints.txt 禁止写 extras（pip 新 resolver 会报 "Constraints cannot have extras"），
 #       extras 只在这里声明，锁文件里拆成纯包名。
 fastapi>=0.110
-uvicorn[standard]>=0.29
+uvicorn[standard]>=0.56.0
 sqlalchemy>=2.0.25
 pydantic>=2.6
 pydantic-settings>=2.2
