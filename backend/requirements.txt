@@ -2,7 +2,7 @@
 #   pip install -r requirements.txt -c constraints.txt
 # 注意：constraints.txt 禁止写 extras（pip 新 resolver 会报 "Constraints cannot have extras"），
 #       extras 只在这里声明，锁文件里拆成纯包名。
-fastapi>=0.110
+fastapi>=0.166.0
 uvicorn[standard]>=0.29
 sqlalchemy>=2.0.25
 pydantic>=2.6
