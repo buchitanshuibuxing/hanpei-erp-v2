@@ -15,7 +15,7 @@ reportlab>=4.0
 alembic>=1.13            # 生产迁移链：容器启动前执行 alembic upgrade head
 arabic-reshaper>=3.0     # 阿语报价单字形整形，缺失会静默退化成错乱字形
 python-bidi>=0.6         # 阿语 RTL 双向排版
-pypdf>=5.0               # PDF 询价单文本提取
+pypdf>=7.3.1               # PDF 询价单文本提取
 pillow>=10.0             # 电子签章 / 图片水印
 # 可选外部能力（默认关闭，不装不影响主流程，见 README 已知边界）：
 #   browser-use / langchain-openai —— 地图采集与浏览器 Agent，需要浏览器与 LLM 密钥
